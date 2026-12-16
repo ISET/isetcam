@@ -61,7 +61,9 @@ default. To opt a file out, add this exact comment anywhere in the file:
 Use sparingly — for files needing unavailable external data/toolboxes,
 deliberate user interaction, unusually expensive computation, or a known,
 documented failure. Remove the tag once the file is suitable for routine
-automated execution. See the `testing-workflow` skill for the full marker
+automated execution. For a file that works but is too slow for routine runs,
+use `% SkipUnlessFull` instead: it is skipped by default and run by
+`ieTutorialTest('mode','full')` or `ieExampleTest('mode','full')`. See the `testing-workflow` skill for the full marker
 contract and the legacy `% UTTBSkip` compatibility note.
 
 ## Reviewing Existing Scripts

@@ -143,6 +143,88 @@ assert(didError);
 
 end
 
+function testSkipUnlessFullMarker(~)
+%% % SkipUnlessFull skips in core mode, runs in full mode or when selected.
+
+repoRoot = tempname;
+tutorialDir = fullfile(repoRoot,'tutorials');
+excludedDir = fullfile(tutorialDir,'development');
+mkdir(excludedDir);
+cleanupObj = onCleanup(@() rmdir(repoRoot,'s'));
+localWriteFile(fullfile(tutorialDir,'t_always.m'),'value = 1;');
+localWriteFile(fullfile(tutorialDir,'t_full.m'), ...
+    sprintf('%% SkipUnlessFull\nvalue = 2;'));
+localWriteFile(fullfile(tutorialDir,'t_never.m'), ...
+    sprintf('%% SkipFile\nvalue = 3;'));
+localWriteFile(fullfile(tutorialDir,'t_not_marker.m'), ...
+    sprintf('%% SkipUnlessFullyLoaded is not a marker\nvalue = 4;'));
+localWriteFile(fullfile(excludedDir,'t_excluded.m'), ...
+    sprintf('%% SkipUnlessFull\nvalue = 5;'));
+
+config = struct('repositoryName','Synthetic', ...
+    'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
+    'runnerName','syntheticTutorialsTest');
+
+% Core is the default: the marked file is skipped.
+runRecord = ieRunTutorialExampleTests(config);
+assert(strcmp(runRecord.mode,'core'));
+assert(isequal(localStatusOf(runRecord,'t_always'),'Passed'));
+assert(isequal(localStatusOf(runRecord,'t_full'),'Skipped'));
+assert(isequal(localStatusOf(runRecord,'t_never'),'Skipped'));
+assert(isequal(localStatusOf(runRecord,'t_not_marker'),'Passed'));
+assert(isequal(localStatusOf(runRecord,'t_excluded'),'Skipped'));
+
+% Full mode runs the marked file. % SkipFile and path exclusions hold.
+runRecord = ieRunTutorialExampleTests(config,'mode','Full');
+assert(strcmp(runRecord.mode,'full'));
+assert(isequal(localStatusOf(runRecord,'t_full'),'Passed'));
+assert(isequal(localStatusOf(runRecord,'t_never'),'Skipped'));
+assert(isequal(localStatusOf(runRecord,'t_excluded'),'Skipped'));
+
+% The config field is equivalent to the option.
+config.mode = 'full';
+runRecord = ieRunTutorialExampleTests(config);
+assert(isequal(localStatusOf(runRecord,'t_full'),'Passed'));
+config = rmfield(config,'mode');
+
+% Naming a marked file runs it in core mode, but not a % SkipFile file.
+runRecord = ieRunTutorialExampleTests(config,'selection','t_full');
+assert(strcmp(runRecord.results.status,'Passed'));
+runRecord = ieRunTutorialExampleTests(config,'selection','t_never');
+assert(strcmp(runRecord.results.status,'Skipped'));
+
+% 'start' does not override the marker; 'mode' combines with it.
+runRecord = ieRunTutorialExampleTests(config,'start','t_full');
+assert(isequal(localStatusOf(runRecord,'t_full'),'Skipped'));
+runRecord = ieRunTutorialExampleTests(config,'start','t_full','mode','full');
+assert(isequal(localStatusOf(runRecord,'t_full'),'Passed'));
+assert(isempty(localStatusOf(runRecord,'t_always')));
+
+end
+
+function testOptionErrors(~)
+%% Bad options fail before a run starts, under the wrapper's name.
+
+repoRoot = tempname;
+mkdir(fullfile(repoRoot,'tutorials'));
+cleanupObj = onCleanup(@() rmdir(repoRoot,'s'));
+config = struct('repositoryName','Synthetic', ...
+    'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
+    'runnerName','syntheticTutorialsTest');
+
+assert(localErrorIs(@() ieRunTutorialExampleTests(config,'t_alpha'), ...
+    'syntheticTutorialsTest:InvalidInput'));
+assert(localErrorIs(@() ieRunTutorialExampleTests(config,'select','t_alpha'), ...
+    'syntheticTutorialsTest:InvalidOption'));
+assert(localErrorIs(@() ieRunTutorialExampleTests(config, ...
+    'selection','t_alpha','start','t_alpha'), ...
+    'syntheticTutorialsTest:InvalidInput'));
+assert(localErrorIs(@() ieRunTutorialExampleTests(config,'mode','fast'), ...
+    'syntheticTutorialsTest:InvalidMode'));
+assert(~isfolder(fullfile(repoRoot,'local')));
+
+end
+
 function testLegacyRNGDoesNotLeak(~)
 %% Legacy random-number state from a script is cleared by the runner.
 
@@ -197,6 +279,32 @@ function localSetLegacyRandomState(parentDir)
 legacySetupFile = fullfile(parentDir,'legacy_rng_setup.m');
 localWriteFile(legacySetupFile,'randn(''seed'',0);');
 run(legacySetupFile);
+
+end
+
+function status = localStatusOf(runRecord,stem)
+%% Status of the result for one script stem, or empty if it was not run.
+
+status = '';
+for resultIndex = 1:numel(runRecord.results)
+    [~,fileName] = fileparts(runRecord.results(resultIndex).file);
+    if strcmp(fileName,stem)
+        status = runRecord.results(resultIndex).status;
+        return;
+    end
+end
+
+end
+
+function tf = localErrorIs(fcn,identifier)
+%% True when calling fcn throws an error with this identifier.
+
+tf = false;
+try
+    fcn();
+catch exception
+    tf = strcmp(exception.identifier,identifier);
+end
 
 end
 

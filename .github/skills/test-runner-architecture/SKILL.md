@@ -14,7 +14,8 @@ architecture. The architecture must:
 - survive MATLAB termination with a readable checkpoint;
 - isolate scripts so figures, variables, and ISET session data do not
   accumulate;
-- support explicit file skips through `% SkipFile`;
+- support explicit file skips through `% SkipFile`, and scripts that run
+  only in full mode through `% SkipUnlessFull`;
 - produce one report format through `ieTestReport`; and
 - require only thin repository-specific entry points.
 
@@ -46,7 +47,12 @@ ISETCam provides one public execution function:
 
 ```matlab
 run = ieRunTutorialExampleTests(config)
+run = ieRunTutorialExampleTests(config,name,value,...)
 ```
+
+The name-value pairs are the wrappers' public options, described under
+"Thin repository wrappers". The engine parses them so the wrappers do not
+each carry a parser.
 
 `config` is a scalar struct with these required fields:
 
@@ -63,11 +69,13 @@ Optional fields are:
 | -------------------- | ----------- | ------------------------------------------ |
 | `selector`           | `''`        | One file name or relative/full path to run |
 | `start`              | `''`        | First selected file to run                 |
+| `mode`               | `'core'`    | `'core'` or `'full'`; see Skipping         |
 | `skipPathPatterns`   | `{}`        | Repository-specific path exclusions        |
 | `conditionalSkipFcn` | `[]`        | Optional function returning a skip reason  |
 | `setupFcn`           | `[]`        | Repository-specific path/dependency setup  |
 
-The engine supplies common defaults for discovery, `% SkipFile`, logging,
+The engine supplies common defaults for discovery, option parsing, the skip
+markers, logging,
 cleanup, error capture, and reporting. Repository wrappers must not copy the
 engine's helper functions.
 
@@ -78,34 +86,38 @@ Each repository keeps two small public entry points in its top-level
 
 ```matlab
 function run = isetbioExampleTest(varargin)
-[selector,start] = localParseSelection(varargin{:});
-
 config = struct();
 config.repositoryName = 'ISETBio';
 config.repositoryRoot = isetbioRootPath;
 config.suiteKind = 'examples';
 config.runnerName = mfilename;
-config.selector = selector;
-config.start = start;
 config.skipPathPatterns = {'library'};
 
-run = ieRunTutorialExampleTests(config);
+run = ieRunTutorialExampleTests(config,varargin{:});
 end
 ```
 
 ISETCam uses `ieTutorialTest` and `ieExampleTest`. Other repositories use
 `<repository>TutorialTest` and `<repository>ExampleTest`.
 
-The public wrappers accept one optional name-value pair:
+The public wrappers pass their arguments to the engine, which accepts these
+name-value pairs:
 
 ```matlab
 repositoryTutorialTest('selection','t_oneTutorial')
 repositoryTutorialTest('start','t_firstTutorialToRun')
+repositoryTutorialTest('mode','full')
+repositoryTutorialTest('mode','full','start','t_firstTutorialToRun')
 ```
 
-With no arguments, a wrapper runs the complete suite. `selection` runs only
-the named file, while `start` runs the named file and all subsequent files
-in the deterministically sorted plan.
+With no arguments, a wrapper runs the complete suite in core mode.
+`selection` runs only the named file, while `start` runs the named file and
+all subsequent files in the deterministically sorted plan. `selection` and
+`start` cannot be combined with each other. `mode` is `'core'` or `'full'`
+and can be combined with either.
+
+Option errors use the wrapper's name as the identifier prefix, for example
+`isetbioTutorialTest:InvalidOption`, `:InvalidInput`, and `:InvalidMode`.
 
 ## Canonical Run Record
 
@@ -123,6 +135,8 @@ suiteKind
 runnerName
 targetDir
 selector
+start
+mode                  % core or full
 state                 % Running or Completed
 startedAt
 lastEventAt
@@ -178,12 +192,29 @@ The common source marker is:
 The engine may continue recognizing `% UTTBSkip` during migration, but new
 files must use `% SkipFile`.
 
+A script that should run only in full mode carries this marker instead:
+
+```matlab
+% SkipUnlessFull
+```
+
+It is skipped in core mode, the default, and run in full mode. It is also
+run in core mode when it is named with `selection`, since naming a script
+is a request to run it. `% SkipFile` is not overridden by `selection` or by
+full mode. This parallels the `FullOnly` filename convention of the unit
+tests, but uses a source marker so scripts that others call by name are not
+renamed.
+
 Skip decisions occur in this order:
 
 1. common path exclusions;
 2. repository `skipPathPatterns`;
-3. `% SkipFile` source marker; and
-4. `conditionalSkipFcn` for environment-dependent cases.
+3. `% SkipFile` source marker;
+4. `% SkipUnlessFull` source marker, in core mode without `selection`; and
+5. `conditionalSkipFcn` for environment-dependent cases.
+
+Path exclusions take precedence over both markers and both modes. A script
+under an excluded directory is never run by the smoke runners.
 
 A skipped result should eventually include a machine-readable reason. Until
 that field is added, place the reason in nearby source comments and the
@@ -270,6 +301,8 @@ ISETCam maintains tests for the shared engine using temporary synthetic
 repositories and scripts. Cover:
 
 - pass, failure, and `% SkipFile` results;
+- `% SkipUnlessFull` in core mode, in full mode, and with `selection`;
+- option parsing and its error identifiers;
 - deterministic discovery and selector matching;
 - duplicate-name rejection;
 - before/after state isolation;

@@ -1,16 +1,40 @@
-function run = ieRunTutorialExampleTests(config)
+function run = ieRunTutorialExampleTests(config,varargin)
 % Run tutorial or example scripts using the shared validation engine.
 %
 % Syntax:
 %   run = ieRunTutorialExampleTests(config)
+%   run = ieRunTutorialExampleTests(config,'selection',scriptName)
+%   run = ieRunTutorialExampleTests(config,'start',scriptName)
+%   run = ieRunTutorialExampleTests(config,'mode','full')
 %
 % Required config fields:
 %   repositoryName, repositoryRoot, suiteKind, runnerName
 %
 % Optional config fields:
-%   selector, start, skipPathPatterns, conditionalSkipFcn, setupFcn
+%   selector, start, mode, skipPathPatterns, conditionalSkipFcn, setupFcn
+%
+% Optional name-value pairs:
+%   These are the public options of the repository wrappers, which pass
+%   their arguments through. Each overrides the matching config field.
+%   Errors in them carry the wrapper's name as the identifier prefix.
+%
+%   'selection' - Run only this script (config.selector).
+%   'start'     - Run this script and every one after it (config.start).
+%                 Not allowed together with 'selection'.
+%   'mode'      - 'core' (default) or 'full' (config.mode). May be combined
+%                 with 'selection' or 'start'.
+%
+% Skipping:
+%   A script is skipped when its path matches a skip pattern, or when its
+%   source has one of these comment markers:
+%
+%     % SkipFile        - Skipped in every mode.
+%     % SkipUnlessFull  - Skipped in core mode, run in full mode. Also run
+%                         when the script is named with 'selection'.
+%
+%   Path patterns take precedence over both markers and both modes.
 
-config = localValidateConfig(config);
+config = localValidateConfig(config,varargin);
 if ~isempty(config.setupFcn), config.setupFcn(); end
 
 targetDir = fullfile(config.repositoryRoot,config.suiteKind);
@@ -41,6 +65,7 @@ ieSessionSet('init clear',true);
 
 fprintf('\n=========================================\n');
 fprintf('Running %d scripts in %s\n',numel(selectedFiles),targetDir);
+fprintf('Mode: %s\n',config.mode);
 fprintf('Run log: %s\n',run.runDir);
 fprintf('=========================================\n');
 
@@ -102,7 +127,7 @@ ieTestReport(run);
 
 end
 
-function config = localValidateConfig(config)
+function config = localValidateConfig(config,options)
 %% Validate and fill the shared runner configuration.
 
 if ~isstruct(config) || ~isscalar(config)
@@ -127,13 +152,25 @@ if ~ismember(config.suiteKind,{'tutorials','examples'})
         'suiteKind must be tutorials or examples.');
 end
 
+config = localApplyOptions(config,options);
+
 if ~isfield(config,'selector'), config.selector = ''; end
 if ~isfield(config,'start'), config.start = ''; end
+if ~isfield(config,'mode') || isempty(config.mode), config.mode = 'core'; end
 if ~isfield(config,'skipPathPatterns'), config.skipPathPatterns = {}; end
 if ~isfield(config,'conditionalSkipFcn'), config.conditionalSkipFcn = []; end
 if ~isfield(config,'setupFcn'), config.setupFcn = []; end
 config.selector = char(config.selector);
 config.start = char(config.start);
+if ~ischar(config.mode) && ~(isstring(config.mode) && isscalar(config.mode))
+    error([config.runnerName ':InvalidMode'], ...
+        'mode must be ''core'' or ''full''.');
+end
+config.mode = lower(char(config.mode));
+if ~ismember(config.mode,{'core','full'})
+    error([config.runnerName ':InvalidMode'], ...
+        'Unknown mode "%s". Use ''core'' or ''full''.',config.mode);
+end
 if ischar(config.skipPathPatterns)
     config.skipPathPatterns = {config.skipPathPatterns};
 end
@@ -149,6 +186,43 @@ end
 if ~isempty(config.setupFcn) && ~isa(config.setupFcn,'function_handle')
     error('ieRunTutorialExampleTests:InvalidSetupFcn', ...
         'setupFcn must be a function handle.');
+end
+
+end
+
+function config = localApplyOptions(config,options)
+%% Apply the wrappers' public name-value pairs to the configuration.
+
+if isempty(options), return; end
+usageText = ['Use name-value pairs: selection or start, ' ...
+    'optionally with mode.'];
+if mod(numel(options),2) ~= 0
+    error([config.runnerName ':InvalidInput'],usageText);
+end
+
+namesSeen = {};
+for optionIndex = 1:2:numel(options)
+    name = options{optionIndex};
+    if ~ischar(name) && ~(isstring(name) && isscalar(name))
+        error([config.runnerName ':InvalidInput'],usageText);
+    end
+    name = lower(char(name));
+    switch name
+        case 'selection'
+            config.selector = options{optionIndex+1};
+        case 'start'
+            config.start = options{optionIndex+1};
+        case 'mode'
+            config.mode = options{optionIndex+1};
+        otherwise
+            error([config.runnerName ':InvalidOption'], ...
+                'Unknown option "%s". Use selection, start, or mode.',name);
+    end
+    namesSeen{end+1} = name; %#ok<AGROW>
+end
+if all(ismember({'selection','start'},namesSeen))
+    error([config.runnerName ':InvalidInput'], ...
+        'Use selection or start, not both.');
 end
 
 end
@@ -269,6 +343,7 @@ run.runnerName = config.runnerName;
 run.targetDir = targetDir;
 run.selector = config.selector;
 run.start = config.start;
+run.mode = config.mode;
 run.state = 'Running';
 run.startedAt = localTimestamp();
 run.lastEventAt = run.startedAt;
@@ -369,6 +444,12 @@ if localHasSourceMarker(fileText,'SkipFile')
     return;
 elseif localHasSourceMarker(fileText,'UTTBSkip')
     reason = 'legacy source marker: % UTTBSkip';
+    return;
+elseif localHasSourceMarker(fileText,'SkipUnlessFull') && ...
+        strcmp(config.mode,'core') && isempty(config.selector)
+    % Naming a script with 'selection' is a request to run it, so it
+    % overrides this marker. It does not override % SkipFile.
+    reason = 'source marker: % SkipUnlessFull (core mode)';
     return;
 end
 

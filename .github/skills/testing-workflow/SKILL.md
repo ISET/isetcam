@@ -121,6 +121,26 @@ interaction, excessive runtime, or a documented unresolved failure. The
 legacy `% UTTBSkip` marker remains supported for compatibility with older
 files, but new and updated files should use `% SkipFile`.
 
+### Run slow scripts only in full mode
+
+A script that works but is too slow or heavy for routine runs carries this
+marker in place of `% SkipFile`:
+
+```matlab
+% SkipUnlessFull
+```
+
+The runners skip it in core mode, the default, and run it in full mode:
+
+```matlab
+run = ieTutorialTest('mode','full');
+run = ieExampleTest('mode','full','start','s_metricsSPD');
+```
+
+`'mode'` can be combined with `'selection'` or `'start'`. Naming a marked
+script with `'selection'` runs it without `'mode','full'`. A script marked
+`% SkipFile`, or under an excluded directory, is skipped in every mode.
+
 Scripts that generate or refresh repository data should instead be named
 `data_*.m`; they are not tutorial or example smoke-test sources (see the
 `authoring-tutorials-examples` skill).

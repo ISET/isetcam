@@ -5,49 +5,31 @@ function run = ieTutorialTest(varargin)
 %   run = ieTutorialTest
 %   run = ieTutorialTest('selection',scriptName)
 %   run = ieTutorialTest('start',scriptName)
+%   run = ieTutorialTest('mode','full')
+%   run = ieTutorialTest('mode','full','start',scriptName)
 %
-% With no arguments, all tutorials run. 'selection' runs only scriptName;
-% 'start' runs scriptName and every tutorial after it.
-
-[selector,start] = localParseSelection(varargin{:});
+% With no arguments, all tutorials run in core mode. 'selection' runs only
+% scriptName; 'start' runs scriptName and every tutorial after it.
+%
+% 'mode' is 'core' (default) or 'full', and may be combined with
+% 'selection' or 'start'. A script whose source has the comment marker
+% '% SkipUnlessFull' is skipped in core mode and run in full mode. It is
+% also run when named with 'selection'. A script marked '% SkipFile', or
+% under an excluded directory, is skipped in every mode.
+%
+% The options are parsed by ieRunTutorialExampleTests.
 
 config = struct();
 config.repositoryName = 'ISETCam';
 config.repositoryRoot = isetRootPath;
 config.suiteKind = 'tutorials';
 config.runnerName = mfilename;
-config.selector = selector;
-config.start = start;
 config.skipPathPatterns = { ...
     [filesep 'data' filesep], ...
     ['hyperspectral' filesep 'support']};
 config.conditionalSkipFcn = @localConditionalSkip;
 
-run = ieRunTutorialExampleTests(config);
-
-end
-
-function [selector,start] = localParseSelection(varargin)
-%% Parse the public selection options.
-
-selector = '';
-start = '';
-if isempty(varargin), return; end
-if numel(varargin) ~= 2
-    error('ieTutorialTest:InvalidInput', ...
-        'Use no arguments or one name-value pair: selection or start.');
-end
-
-option = lower(char(varargin{1}));
-switch option
-    case 'selection'
-        selector = varargin{2};
-    case 'start'
-        start = varargin{2};
-    otherwise
-        error('ieTutorialTest:InvalidOption', ...
-            'Unknown option "%s". Use selection or start.',option);
-end
+run = ieRunTutorialExampleTests(config,varargin{:});
 
 end
 
