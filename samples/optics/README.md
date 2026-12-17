@@ -1,10 +1,10 @@
-# Optics Examples Overview
+# Optics Samples Overview
 
-This directory contains optics-focused examples for ISETCam.
+This directory contains optics-focused samples for ISETCam.
 
 ## Layout
 
-- Root scripts (`examples/optics`): core diffraction, shift-invariant, PSF/OTF, and microlens examples.
+- Root scripts (`samples/optics`): core diffraction, shift-invariant, PSF/OTF, and microlens samples.
 - `flare/`: flare and aperture-structure experiments.
 - `focus_dof/`: depth-of-field and defocus analyses.
 - `raytrace/`: synthetic and ray-trace PSF workflows.
@@ -13,22 +13,22 @@ This directory contains optics-focused examples for ISETCam.
 
 ## How To Run
 
-Run one example:
+Run one sample:
 
 ```matlab
-ieExampleTest('selection','s_opticsFlare')
+ieSampleTest('selection','s_opticsFlare')
 ```
 
 Run from a starting point:
 
 ```matlab
-ieExampleTest('start','s_opticsFlare')
+ieSampleTest('start','s_opticsFlare')
 ```
 
-Run all examples:
+Run all samples:
 
 ```matlab
-ieExampleTest
+ieSampleTest
 ```
 
 ## Notes

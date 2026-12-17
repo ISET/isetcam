@@ -1,12 +1,12 @@
-function run = ieRunTutorialExampleTests(config,varargin)
-% Run tutorial or example scripts using the shared validation engine.
+function run = ieRunTutorialSampleTests(config,varargin)
+% Run tutorial or sample scripts using the shared validation engine.
 %
 % Syntax:
-%   run = ieRunTutorialExampleTests(config)
-%   run = ieRunTutorialExampleTests(config,'selection',scriptName)
-%   run = ieRunTutorialExampleTests(config,'start',scriptName)
-%   run = ieRunTutorialExampleTests(config,'mode','full')
-%   run = ieRunTutorialExampleTests(config,'visible',true)
+%   run = ieRunTutorialSampleTests(config)
+%   run = ieRunTutorialSampleTests(config,'selection',scriptName)
+%   run = ieRunTutorialSampleTests(config,'start',scriptName)
+%   run = ieRunTutorialSampleTests(config,'mode','full')
+%   run = ieRunTutorialSampleTests(config,'visible',true)
 %
 % Required config fields:
 %   repositoryName, repositoryRoot, suiteKind, runnerName
@@ -64,7 +64,7 @@ if ~isempty(config.setupFcn), config.setupFcn(); end
 
 targetDir = fullfile(config.repositoryRoot,config.suiteKind);
 if ~isfolder(targetDir)
-    error('ieRunTutorialExampleTests:MissingTarget', ...
+    error('ieRunTutorialSampleTests:MissingTarget', ...
         'Suite directory does not exist: %s',targetDir);
 end
 
@@ -72,7 +72,7 @@ allFiles = localDiscoverFiles(targetDir);
 localRejectDuplicateStems(allFiles,targetDir);
 selectedFiles = localSelectFiles(allFiles,targetDir,config.selector);
 if isempty(selectedFiles) && ~isempty(config.selector)
-    error('ieRunTutorialExampleTests:NoMatch', ...
+    error('ieRunTutorialSampleTests:NoMatch', ...
         'No %s file matched "%s" in %s.', ...
         config.suiteKind,config.selector,targetDir);
 end
@@ -167,14 +167,14 @@ function config = localValidateConfig(config,options)
 %% Validate and fill the shared runner configuration.
 
 if ~isstruct(config) || ~isscalar(config)
-    error('ieRunTutorialExampleTests:InvalidConfig', ...
+    error('ieRunTutorialSampleTests:InvalidConfig', ...
         'config must be a scalar struct.');
 end
 requiredFields = {'repositoryName','repositoryRoot','suiteKind','runnerName'};
 for fieldIndex = 1:numel(requiredFields)
     fieldName = requiredFields{fieldIndex};
     if ~isfield(config,fieldName) || isempty(config.(fieldName))
-        error('ieRunTutorialExampleTests:MissingConfig', ...
+        error('ieRunTutorialSampleTests:MissingConfig', ...
             'Missing required config field: %s',fieldName);
     end
 end
@@ -183,9 +183,9 @@ config.repositoryName = char(config.repositoryName);
 config.repositoryRoot = char(config.repositoryRoot);
 config.suiteKind = lower(char(config.suiteKind));
 config.runnerName = char(config.runnerName);
-if ~ismember(config.suiteKind,{'tutorials','examples'})
-    error('ieRunTutorialExampleTests:InvalidSuiteKind', ...
-        'suiteKind must be tutorials or examples.');
+if ~ismember(config.suiteKind,{'tutorials','samples'})
+    error('ieRunTutorialSampleTests:InvalidSuiteKind', ...
+        'suiteKind must be tutorials or samples.');
 end
 
 config = localApplyOptions(config,options);
@@ -223,16 +223,16 @@ if ischar(config.skipPathPatterns)
     config.skipPathPatterns = {config.skipPathPatterns};
 end
 if ~iscell(config.skipPathPatterns)
-    error('ieRunTutorialExampleTests:InvalidSkipPatterns', ...
+    error('ieRunTutorialSampleTests:InvalidSkipPatterns', ...
         'skipPathPatterns must be a cell array of character vectors.');
 end
 if ~isempty(config.conditionalSkipFcn) && ...
         ~isa(config.conditionalSkipFcn,'function_handle')
-    error('ieRunTutorialExampleTests:InvalidConditionalSkipFcn', ...
+    error('ieRunTutorialSampleTests:InvalidConditionalSkipFcn', ...
         'conditionalSkipFcn must be a function handle.');
 end
 if ~isempty(config.setupFcn) && ~isa(config.setupFcn,'function_handle')
-    error('ieRunTutorialExampleTests:InvalidSetupFcn', ...
+    error('ieRunTutorialSampleTests:InvalidSetupFcn', ...
         'setupFcn must be a function handle.');
 end
 
@@ -279,7 +279,7 @@ end
 end
 
 function files = localDiscoverFiles(targetDir)
-%% Discover canonical plain-text tutorial/example sources.
+%% Discover canonical plain-text tutorial/sample sources.
 
 entries = [dir(fullfile(targetDir,'**','t_*.m')); ...
     dir(fullfile(targetDir,'**','s_*.m'))];
@@ -321,7 +321,7 @@ for duplicateIndex = 1:numel(duplicates)
     details{duplicateIndex} = sprintf('%s: %s',duplicates{duplicateIndex}, ...
         strjoin(matches,', '));
 end
-error('ieRunTutorialExampleTests:DuplicateStem', ...
+error('ieRunTutorialSampleTests:DuplicateStem', ...
     'Duplicate script stems are not supported. %s',strjoin(details,' | '));
 
 end
@@ -362,7 +362,7 @@ if isempty(start)
 end
 matches = localSelectFiles(files,targetDir,start);
 if isempty(matches)
-    error('ieRunTutorialExampleTests:NoStartMatch', ...
+    error('ieRunTutorialSampleTests:NoStartMatch', ...
         'No selected file matched start "%s" in %s.',start,targetDir);
 end
 startIndex = find(strcmp(files,matches{1}),1);
@@ -463,7 +463,7 @@ cleanupObj = onCleanup(@() localDeleteIfPresent(temporaryFile));
 save(temporaryFile,'run');
 [moved,message] = movefile(temporaryFile,run.checkpointFile,'f');
 if ~moved
-    error('ieRunTutorialExampleTests:CheckpointWriteFailed', ...
+    error('ieRunTutorialSampleTests:CheckpointWriteFailed', ...
         'Could not update checkpoint: %s',message);
 end
 
@@ -549,7 +549,7 @@ function [passed,errorText] = localExecuteFile(filePath,targetDir)
 currentDir = pwd;
 cleanupObj = onCleanup(@() cd(currentDir));
 if ~localIsWithin(filePath,targetDir)
-    error('ieRunTutorialExampleTests:OutsideTarget', ...
+    error('ieRunTutorialSampleTests:OutsideTarget', ...
         'Script path is outside target directory: %s',filePath);
 end
 cd(fileparts(filePath));
@@ -612,7 +612,7 @@ save(jobFile,'config','matlabPath','workingDir');
 statement = sprintf(['job = load(''%s'',''matlabPath'',''workingDir''); ' ...
     'path(job.matlabPath); cd(job.workingDir); ' ...
     'job = load(''%s'',''config''); ' ...
-    'ieRunTutorialExampleTests(job.config);'],jobFile,jobFile);
+    'ieRunTutorialSampleTests(job.config);'],jobFile,jobFile);
 matlabExe = fullfile(matlabroot,'bin','matlab');
 command = sprintf('"%s" -noFigureWindows -batch "%s"',matlabExe,statement);
 
@@ -622,7 +622,7 @@ fprintf('Use ''visible'',true to run them in this session.\n');
 status = system(command);
 
 if ~isfile(config.runDirFile)
-    error('ieRunTutorialExampleTests:ChildProcessFailed', ...
+    error('ieRunTutorialSampleTests:ChildProcessFailed', ...
         ['The second MATLAB process stopped before the run started ' ...
         '(exit status %d). Its output is above.'],status);
 end
@@ -630,7 +630,7 @@ runDir = strtrim(fileread(config.runDirFile));
 checkpoint = load(fullfile(runDir,'checkpoint.mat'),'run');
 run = checkpoint.run;
 if ~strcmp(run.state,'Completed')
-    warning('ieRunTutorialExampleTests:ChildProcessIncomplete', ...
+    warning('ieRunTutorialSampleTests:ChildProcessIncomplete', ...
         ['The second MATLAB process stopped before the run completed ' ...
         '(exit status %d). Last active file: %s'],status,run.currentFile);
 end
@@ -642,7 +642,7 @@ function localWriteTextFile(fileName,fileText)
 
 fid = fopen(fileName,'w');
 if fid < 0
-    error('ieRunTutorialExampleTests:FileOpenFailed', ...
+    error('ieRunTutorialSampleTests:FileOpenFailed', ...
         'Could not write %s',fileName);
 end
 cleanupObj = onCleanup(@() fclose(fid));

@@ -9,7 +9,7 @@
 % the colors are not very good.  We use sensorCCM to find the
 % sensor color conversion matrix.
 %
-% In this example, the color rendering of the original image is
+% In this sample, the color rendering of the original image is
 % not very good, and in particular the distributed chart is
 % saturated in the white regions.  So the $\Delta E$ values are
 % large.

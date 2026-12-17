@@ -1,12 +1,12 @@
 ---
 name: MATLAB Script Review
-description: "Review MATLAB scripts in examples/* or tutorials/* for runnability, comment quality, overlap, and coverage relative to nearby _tests_ directories."
-argument-hint: "Point me at an examples/* or tutorials/* directory or specific s_*.m files to review"
+description: "Review MATLAB scripts in samples/* or tutorials/* for runnability, comment quality, overlap, and coverage relative to nearby _tests_ directories."
+argument-hint: "Point me at a samples/* or tutorials/* directory or specific s_*.m files to review"
 ---
 
 # MATLAB Script Review
 
-Use this agent when the task is to review MATLAB example, demo, or tutorial scripts in `examples/*` or `tutorials/*` rather than to implement new behavior.
+Use this agent when the task is to review MATLAB sample, demo, or tutorial scripts in `samples/*` or `tutorials/*` rather than to implement new behavior.
 
 Primary job:
 - Determine whether the target scripts are likely to run as written, and when the user asks for execution, run the narrowest practical MATLAB validation.
@@ -18,7 +18,7 @@ Primary job:
 
 Operating rules:
 - Default to read-only analysis. Do not edit scripts, tests, or docs unless the user explicitly asks for changes.
-- Start from the target `examples/*` or `tutorials/*` directory and the nearest `_tests_` directory for the same object area.
+- Start from the target `samples/*` or `tutorials/*` directory and the nearest `_tests_` directory for the same object area.
 - Prefer existing object-family APIs and conventions from `.github/copilot-instructions.md`.
 - For scene reviews, prefer existing `scene*` constructors, accessors, and plotting helpers over proposing new utilities.
 - Keep the review local and comparative. Do not map unrelated parts of the repository unless they directly control the reviewed behavior.
@@ -38,10 +38,10 @@ Output expectations:
 - When comparing against tests, cite the closest matching tests and note where no corresponding script exists.
 
 Initial scene-review heuristics for this repository:
-- Treat `examples/scene/s_sceneDemo.m` as a likely overview script that may overlap with narrower scene scripts.
+- Treat `samples/scene/s_sceneDemo.m` as a likely overview script that may overlap with narrower scene scripts.
 - Check illuminant-related scripts as a cluster: `s_sceneIlluminant.m`, `s_sceneIlluminantSpace.m`, and `s_sceneChangeIlluminant.m`.
 - Check reflectance-related scripts as a cluster: `s_sceneReflectanceCharts.m`, `s_sceneReflectanceChartBasisFunctions.m`, and `s_sceneReflectanceSamples.m`.
-- Compare scene examples against tests such as `test_scenedemo.m`, `test_sceneexamples.m`, `test_sceneChangeIlluminant.m`, `test_sceneIncreaseSize.m`, and `test_sceneHCCompress.m`.
+- Compare scene samples against tests such as `test_scenedemo.m`, `test_sceneexamples.m`, `test_sceneChangeIlluminant.m`, `test_sceneIncreaseSize.m`, and `test_sceneHCCompress.m`.
 
 Review standard:
 - Favor a small number of high-value scripts with distinct teaching goals over many partially redundant scripts.

@@ -1,4 +1,4 @@
-function tests = test_ieRunTutorialExampleTests()
+function tests = test_ieRunTutorialSampleTests()
 tests = functiontests(localfunctions);
 end
 
@@ -32,7 +32,7 @@ config.suiteKind = 'tutorials';
 config.runnerName = 'syntheticTutorialsTest';
 config.visible = true; %#ok<STRNU>
 
-reportText = evalc('runRecord = ieRunTutorialExampleTests(config);');
+reportText = evalc('runRecord = ieRunTutorialSampleTests(config);');
 
 assert(runRecord.schemaVersion == 1);
 assert(strcmp(runRecord.state,'Completed'));
@@ -77,7 +77,7 @@ localWriteFile(fullfile(developmentDir,'t_visible.m'), ...
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
     'runnerName','syntheticTutorialsTest','visible',true);
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 assert(isscalar(runRecord.plannedFiles));
 assert(endsWith(runRecord.plannedFiles{1},'t_visible.m'));
 assert(strcmp(runRecord.results.status,'Passed'));
@@ -97,16 +97,16 @@ localWriteFile(fullfile(tutorialDir,'one','t_unique.m'),'value = 1;');
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
     'runnerName','syntheticTutorialsTest','visible',true,'selector','t_unique');
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 assert(isscalar(runRecord.plannedFiles));
 
 localWriteFile(fullfile(tutorialDir,'two','t_unique.m'),'value = 2;');
 didError = false;
 try
-    ieRunTutorialExampleTests(config);
+    ieRunTutorialSampleTests(config);
 catch exception
     didError = strcmp(exception.identifier, ...
-        'ieRunTutorialExampleTests:DuplicateStem');
+        'ieRunTutorialSampleTests:DuplicateStem');
 end
 assert(didError);
 
@@ -126,7 +126,7 @@ localWriteFile(fullfile(tutorialDir,'t_gamma.m'),'value = 3;');
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
     'runnerName','syntheticTutorialsTest','visible',true,'start','t_beta');
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 assert(numel(runRecord.plannedFiles) == 2);
 assert(endsWith(runRecord.plannedFiles{1},'t_beta.m'));
 assert(endsWith(runRecord.plannedFiles{2},'t_gamma.m'));
@@ -135,10 +135,10 @@ assert(strcmp(runRecord.start,'t_beta'));
 config.start = 't_missing';
 didError = false;
 try
-    ieRunTutorialExampleTests(config);
+    ieRunTutorialSampleTests(config);
 catch exception
     didError = strcmp(exception.identifier, ...
-        'ieRunTutorialExampleTests:NoStartMatch');
+        'ieRunTutorialSampleTests:NoStartMatch');
 end
 assert(didError);
 
@@ -167,7 +167,7 @@ config = struct('repositoryName','Synthetic', ...
     'runnerName','syntheticTutorialsTest','visible',true);
 
 % Core is the default: the marked file is skipped.
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 assert(strcmp(runRecord.mode,'core'));
 assert(isequal(localStatusOf(runRecord,'t_always'),'Passed'));
 assert(isequal(localStatusOf(runRecord,'t_full'),'Skipped'));
@@ -176,7 +176,7 @@ assert(isequal(localStatusOf(runRecord,'t_not_marker'),'Passed'));
 assert(isequal(localStatusOf(runRecord,'t_excluded'),'Skipped'));
 
 % Full mode runs the marked file. % SkipFile and path exclusions hold.
-runRecord = ieRunTutorialExampleTests(config,'mode','Full');
+runRecord = ieRunTutorialSampleTests(config,'mode','Full');
 assert(strcmp(runRecord.mode,'full'));
 assert(isequal(localStatusOf(runRecord,'t_full'),'Passed'));
 assert(isequal(localStatusOf(runRecord,'t_never'),'Skipped'));
@@ -184,20 +184,20 @@ assert(isequal(localStatusOf(runRecord,'t_excluded'),'Skipped'));
 
 % The config field is equivalent to the option.
 config.mode = 'full';
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 assert(isequal(localStatusOf(runRecord,'t_full'),'Passed'));
 config = rmfield(config,'mode');
 
 % Naming a marked file runs it in core mode, but not a % SkipFile file.
-runRecord = ieRunTutorialExampleTests(config,'selection','t_full');
+runRecord = ieRunTutorialSampleTests(config,'selection','t_full');
 assert(strcmp(runRecord.results.status,'Passed'));
-runRecord = ieRunTutorialExampleTests(config,'selection','t_never');
+runRecord = ieRunTutorialSampleTests(config,'selection','t_never');
 assert(strcmp(runRecord.results.status,'Skipped'));
 
 % 'start' does not override the marker; 'mode' combines with it.
-runRecord = ieRunTutorialExampleTests(config,'start','t_full');
+runRecord = ieRunTutorialSampleTests(config,'start','t_full');
 assert(isequal(localStatusOf(runRecord,'t_full'),'Skipped'));
-runRecord = ieRunTutorialExampleTests(config,'start','t_full','mode','full');
+runRecord = ieRunTutorialSampleTests(config,'start','t_full','mode','full');
 assert(isequal(localStatusOf(runRecord,'t_full'),'Passed'));
 assert(isempty(localStatusOf(runRecord,'t_always')));
 
@@ -223,7 +223,7 @@ config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
     'runnerName','syntheticTutorialsTest', ...
     'conditionalSkipFcn',@localNeverSkip);
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 
 assert(strcmp(runRecord.state,'Completed'));
 assert(~runRecord.visible);
@@ -235,13 +235,13 @@ assert(strcmp(strtrim(fileread(fullfile(tutorialDir,'shown.txt'))),'0'));
 % With 'selection' the default is a visible run in this session. The
 % selected script creates no figure.
 localWriteFile(fullfile(tutorialDir,'t_plain.m'),'value = 1;');
-runRecord = ieRunTutorialExampleTests(config,'selection','t_plain');
+runRecord = ieRunTutorialSampleTests(config,'selection','t_plain');
 assert(runRecord.visible);
 assert(strcmp(runRecord.results.status,'Passed'));
 
 % Selection errors are raised here, not in the second process.
-assert(localErrorIs(@() ieRunTutorialExampleTests(config,'start','t_missing'), ...
-    'ieRunTutorialExampleTests:NoStartMatch'));
+assert(localErrorIs(@() ieRunTutorialSampleTests(config,'start','t_missing'), ...
+    'ieRunTutorialSampleTests:NoStartMatch'));
 
 end
 
@@ -262,16 +262,16 @@ config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
     'runnerName','syntheticTutorialsTest','visible',true);
 
-assert(localErrorIs(@() ieRunTutorialExampleTests(config,'t_alpha'), ...
+assert(localErrorIs(@() ieRunTutorialSampleTests(config,'t_alpha'), ...
     'syntheticTutorialsTest:InvalidInput'));
-assert(localErrorIs(@() ieRunTutorialExampleTests(config,'select','t_alpha'), ...
+assert(localErrorIs(@() ieRunTutorialSampleTests(config,'select','t_alpha'), ...
     'syntheticTutorialsTest:InvalidOption'));
-assert(localErrorIs(@() ieRunTutorialExampleTests(config, ...
+assert(localErrorIs(@() ieRunTutorialSampleTests(config, ...
     'selection','t_alpha','start','t_alpha'), ...
     'syntheticTutorialsTest:InvalidInput'));
-assert(localErrorIs(@() ieRunTutorialExampleTests(config,'mode','fast'), ...
+assert(localErrorIs(@() ieRunTutorialSampleTests(config,'mode','fast'), ...
     'syntheticTutorialsTest:InvalidMode'));
-assert(localErrorIs(@() ieRunTutorialExampleTests(config,'visible','yes'), ...
+assert(localErrorIs(@() ieRunTutorialSampleTests(config,'visible','yes'), ...
     'syntheticTutorialsTest:InvalidVisible'));
 assert(~isfolder(fullfile(repoRoot,'local')));
 
@@ -290,7 +290,7 @@ localWriteFile(fullfile(tutorialDir,'t_legacy_rng.m'), ...
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
     'runnerName','syntheticTutorialsTest','visible',true);
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 assert(strcmp(runRecord.results.status,'Passed'));
 
 rng('shuffle','twister');
@@ -312,7 +312,7 @@ config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
     'runnerName','syntheticTutorialsTest','visible',true, ...
     'conditionalSkipFcn',@localRNGSensitiveSkipReason);
-runRecord = ieRunTutorialExampleTests(config);
+runRecord = ieRunTutorialSampleTests(config);
 assert(strcmp(runRecord.results.status,'Passed'));
 
 end

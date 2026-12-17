@@ -1,5 +1,5 @@
 function run = ieTutorialTest(varargin)
-% Run ISETCam tutorials through the shared tutorial/example test engine.
+% Run ISETCam tutorials through the shared tutorial/sample test engine.
 %
 % Syntax:
 %   run = ieTutorialTest
@@ -26,7 +26,7 @@ function run = ieTutorialTest(varargin)
 % their figures appear. The default is true with 'selection', so that
 % checking one script shows its figures, and false otherwise.
 %
-% The options are parsed by ieRunTutorialExampleTests.
+% The options are parsed by ieRunTutorialSampleTests.
 
 config = struct();
 config.repositoryName = 'ISETCam';
@@ -38,7 +38,7 @@ config.skipPathPatterns = { ...
     ['hyperspectral' filesep 'support']};
 config.conditionalSkipFcn = @localConditionalSkip;
 
-run = ieRunTutorialExampleTests(config,varargin{:});
+run = ieRunTutorialSampleTests(config,varargin{:});
 
 end
 

@@ -1,6 +1,6 @@
 %% Scene geometry operations: combine, crop, insert, resize, and resample
 %
-% This example shows geometry-aware operations on scenes and prints key
+% This sample shows geometry-aware operations on scenes and prints key
 % geometry/photometry checks after each step.
 %
 % See also: sceneCombine, sceneCrop, sceneInsert, sceneSet, sceneSpatialResample

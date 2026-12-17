@@ -1,12 +1,12 @@
 ---
-name: publishing-tutorials-examples
-description: Use when converting an ISETCam tutorial or example .m file into a self-contained HTML file for a wiki page — iePublish, s_publishTutorials, s_publishExamples, embedding figures or movies, or GitHub Pages/wiki linking.
+name: publishing-tutorials-samples
+description: Use when converting an ISETCam tutorial or sample .m file into a self-contained HTML file for a wiki page — iePublish, s_publishTutorials, s_publishSamples, embedding figures or movies, or GitHub Pages/wiki linking.
 ---
 
-# Publishing Tutorials and Examples
+# Publishing Tutorials and Samples
 
 ISETCam provides `iePublish` and the `s_publish*.m` helper scripts for
-converting MATLAB tutorials and examples into HTML files that can be linked
+converting MATLAB tutorials and samples into HTML files that can be linked
 from wiki pages.
 
 The publishing helpers are intended to create self-contained HTML files.
@@ -39,7 +39,7 @@ ISETCam provides these batch scripts:
 
 ```matlab
 s_publishTutorials
-s_publishExamples
+s_publishSamples
 ```
 
 Both scripts call `iePublish` with `imageFormat` set to `'inline'`. This is
@@ -47,9 +47,9 @@ the setting that embeds figures in the HTML and makes the output suitable
 for serving from a web page and linking from a wiki.
 
 The default `s_publishTutorials` run publishes all known ISETCam tutorial
-directories. The default `s_publishExamples` run currently publishes the
-selected example directory listed in the script; edit `sDir` in that file to
-publish a different example subset.
+directories. The default `s_publishSamples` run currently publishes the
+selected sample directory listed in the script; edit `sDir` in that file to
+publish a different sample subset.
 
 ## Useful Options
 
@@ -124,18 +124,18 @@ the page; use a served HTML URL when linking from wiki pages.
 
 ## Recommended Workflow
 
-1. Edit and run the tutorial or example interactively.
+1. Edit and run the tutorial or sample interactively.
 2. Close unrelated figures and make sure the script runs without manual
    input.
 3. Publish the script with `iePublish`, `s_publishTutorials`, or
-   `s_publishExamples`.
+   `s_publishSamples`.
 4. Open the generated HTML locally and inspect the figures, output, and
    links.
 5. Commit the source `.m` file and the generated `.html` file when the
    project tracks published HTML.
 6. Link the served HTML file from the relevant wiki page.
 
-Re-run the publisher whenever the source tutorial or example changes.
+Re-run the publisher whenever the source tutorial or sample changes.
 Embedded figures make the generated HTML self-contained, but they can also
 make the file large, so use the figure-size options when a script creates
 large displays.

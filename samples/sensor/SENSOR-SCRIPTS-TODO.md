@@ -2,7 +2,7 @@
 
 Date: 2026-07-14
 
-This note records recommendations for reducing overlap in `examples/sensor`.
+This note records recommendations for reducing overlap in `samples/sensor`.
 Use it as a restart guide for future AI-assisted cleanup passes.
 
 ## Simplify
@@ -56,13 +56,13 @@ Use it as a restart guide for future AI-assisted cleanup passes.
 ## Eliminate or Archive Candidates
 
 1. `s_sensorGaussianFilter.m`
-   - Action: retire as standalone example; fold its logic into merged CFA/filter script.
+   - Action: retire as standalone sample; fold its logic into merged CFA/filter script.
 
 2. `s_sensorLogAR0132AT.m`
    - Action: archive or move to device-specific validation area if not broadly instructional.
 
 3. `s_sensorIMX490.m`
-   - Action: keep only if actively maintained as a specialized architecture example; otherwise archive.
+   - Action: keep only if actively maintained as a specialized architecture sample; otherwise archive.
 
 4. `s_spectralRadiometer.m`
    - Action: evaluate relocation to a more specialized directory if not a core sensor tutorial path.
@@ -74,7 +74,7 @@ Use it as a restart guide for future AI-assisted cleanup passes.
 2. Merge multi-file noise characterization set.
 3. Consolidate Macbeth pair.
 4. Archive/eliminate device-specific outliers once replacements are stable.
-5. Re-run `ieExampleTest('selection',...)` on each retained merged script.
+5. Re-run `ieSampleTest('selection',...)` on each retained merged script.
 
 ## Completed in This Pass
 

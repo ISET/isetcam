@@ -1,13 +1,13 @@
 ---
 name: test-runner-architecture
-description: Use when modifying the shared ieRunTutorialExampleTests engine, changing the canonical run-record/checkpoint schema, adding a thin tutorial/example test wrapper for a new repository (e.g. an ISET3D wrapper), or changing ieTestReport internals. Not for ordinary day-to-day test running — see testing-workflow for that.
+description: Use when modifying the shared ieRunTutorialSampleTests engine, changing the canonical run-record/checkpoint schema, adding a thin tutorial/sample test wrapper for a new repository (e.g. an ISET3D wrapper), or changing ieTestReport internals. Not for ordinary day-to-day test running — see testing-workflow for that.
 ---
 
-# Tutorial and Example Test Architecture
+# Tutorial and Sample Test Architecture
 
 ## Purpose
 
-ISET repositories run tutorials and examples as smoke tests with one shared
+ISET repositories run tutorials and samples as smoke tests with one shared
 architecture. The architecture must:
 
 - use the same return value and checkpoint format in every repository;
@@ -27,12 +27,12 @@ repositories already depend on ISETCam.
 The four entry points are:
 
 - `ieTutorialTest`
-- `ieExampleTest`
+- `ieSampleTest`
 - `isetbioTutorialTest`
-- `isetbioExampleTest`
+- `isetbioSampleTest`
 
 All four entry points are thin configuration wrappers over the shared
-`ieRunTutorialExampleTests` engine. They return the same canonical run
+`ieRunTutorialSampleTests` engine. They return the same canonical run
 record, and `checkpoint.mat` contains that identical record.
 
 `ieTestReport` accepts MATLAB unit-test results, a canonical run record, a
@@ -46,8 +46,8 @@ checkpoints and result arrays created by the pre-engine runners.
 ISETCam provides one public execution function:
 
 ```matlab
-run = ieRunTutorialExampleTests(config)
-run = ieRunTutorialExampleTests(config,name,value,...)
+run = ieRunTutorialSampleTests(config)
+run = ieRunTutorialSampleTests(config,name,value,...)
 ```
 
 The name-value pairs are the wrappers' public options, described under
@@ -60,7 +60,7 @@ each carry a parser.
 | ---------------- | ------------------------------------------------------ |
 | `repositoryName` | Display name such as `ISETCam`, `ISETBio`, or `ISET3D` |
 | `repositoryRoot` | Absolute repository root                               |
-| `suiteKind`      | `tutorials` or `examples`                              |
+| `suiteKind`      | `tutorials` or `samples`                              |
 | `runnerName`     | Public wrapper name                                    |
 
 Optional fields are:
@@ -86,20 +86,20 @@ Each repository keeps two small public entry points in its top-level
 `validate/` directory:
 
 ```matlab
-function run = isetbioExampleTest(varargin)
+function run = isetbioSampleTest(varargin)
 config = struct();
 config.repositoryName = 'ISETBio';
 config.repositoryRoot = isetbioRootPath;
-config.suiteKind = 'examples';
+config.suiteKind = 'samples';
 config.runnerName = mfilename;
 config.skipPathPatterns = {'library'};
 
-run = ieRunTutorialExampleTests(config,varargin{:});
+run = ieRunTutorialSampleTests(config,varargin{:});
 end
 ```
 
-ISETCam uses `ieTutorialTest` and `ieExampleTest`. Other repositories use
-`<repository>TutorialTest` and `<repository>ExampleTest`.
+ISETCam uses `ieTutorialTest` and `ieSampleTest`. Other repositories use
+`<repository>TutorialTest` and `<repository>SampleTest`.
 
 The public wrappers pass their arguments to the engine, which accepts these
 name-value pairs:
@@ -237,7 +237,7 @@ The engine performs the same lifecycle before and after every script:
 5. call `ieInit` again; and
 6. flush pending graphics events.
 
-Tutorial/example smoke runs should start in a dedicated MATLAB session
+Tutorial/sample smoke runs should start in a dedicated MATLAB session
 because `ieInit` intentionally closes figures. Preferences changed by the
 engine are restored when the complete run exits normally.
 
@@ -320,7 +320,7 @@ must not change when this mode is added.
 `ieTestReport` remains the single display function for:
 
 1. MATLAB `TestResult` arrays from unit tests;
-2. an in-memory tutorial/example `run` struct; and
+2. an in-memory tutorial/sample `run` struct; and
 3. a checkpoint file or containing run directory.
 
 Examples:

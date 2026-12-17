@@ -1,13 +1,13 @@
-%% s_publishExamples
+%% s_publishSamples
 %
 % Publish scripts as self-contained HTML files that can be viewed in a
 % browser and linked from wiki pages.
 %
 % Note on publishing individual files:
-% To publish a single example script (e.g., s_myExample.m) with the exact
+% To publish a single sample script (e.g., s_mySample.m) with the exact
 % formatting and sizing settings used here, use the underlying
 % utility directly:
-%    iePublish('s_myExample.m');
+%    iePublish('s_mySample.m');
 %
 % HTML is written next to each script m-file with figures embedded as base64
 % so no external PNG files are needed.
@@ -36,7 +36,7 @@ excludeNames = {'Contents.m'};
 for ss = 1:length(sDir)
     fprintf('Script directory: %s \n',sDir{ss});
 
-    scriptDir = fullfile(isetRootPath,'scripts',sDir{ss});
+    scriptDir = fullfile(isetRootPath,'samples',sDir{ss});
     allScripts = dir(fullfile(scriptDir,'*.m'));
     scriptNames = excludeScripts(allScripts,excludeNames);
     nScripts = length(scriptNames);

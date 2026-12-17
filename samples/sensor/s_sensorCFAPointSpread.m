@@ -1,6 +1,6 @@
 %% Show CFA point-spread behavior and color-filter transmissivities
 %
-% This example combines two related tasks:
+% This sample combines two related tasks:
 % 1) show CFA image structure for a point array across lens f/# values
 % 2) plot calibrated color-filter transmissivities for representative sensors
 %

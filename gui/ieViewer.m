@@ -14,7 +14,7 @@ function ieViewer(rgb)
 % function returns without opening the viewer.
 %
 % See also
-%   imageViewer, ieRunTutorialExampleTests
+%   imageViewer, ieRunTutorialSampleTests
 
 try
     if ~matlab.ui.internal.isFigureShowEnabled, return; end

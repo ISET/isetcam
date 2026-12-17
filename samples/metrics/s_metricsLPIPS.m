@@ -7,7 +7,7 @@
 % dimmed—with matched MSE, then compares them using features from the
 % VGG-16 network and the LPIPS perceptual metric.
 %
-% The example also visualizes the intermediate feature activations,
+% The sample also visualizes the intermediate feature activations,
 % feature normalization, squared differences, and learned BAPPS
 % weights used to compute LPIPS. It can be used as a teaching example
 % for understanding the difference between image fidelity metrics and

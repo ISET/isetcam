@@ -2,17 +2,17 @@
 
 Date: 2026-06-03
 
-This note records the current review status for `examples/scene` so the cleanup can proceed later without redoing the initial analysis.
+This note records the current review status for `samples/scene` so the cleanup can proceed later without redoing the initial analysis.
 
 ## Smoke-check harness
 
-All `examples/scene/s_*.m` files were run successfully with an isolated MATLAB smoke harness.
+All `samples/scene/s_*.m` files were run successfully with an isolated MATLAB smoke harness.
 
 Harness pattern:
 
 ```sh
 cd /Users/wandell/Documents/MATLAB/isetcam
-for f in examples/scene/s_*.m; do
+for f in samples/scene/s_*.m; do
   name=${f:t:r}
   print -r -- "RUN $name"
   output=$(/Applications/MATLAB_R2025b.app/bin/matlab -batch "root='$PWD'; addpath(genpath(root)); set(0,'DefaultFigureVisible','off'); try, run(fullfile(root,'$f')); close all force; fprintf('SCRIPT_PASS\\n'); catch ME, close all force; fprintf('SCRIPT_FAIL\\n'); fprintf('%s\\n', getReport(ME,'basic','hyperlinks','off')); exit(1); end;" 2>&1)
@@ -28,7 +28,7 @@ done
 
 Why this harness: a single shared MATLAB session was not reliable because some scripts mutate or clear workspace state. Running each script in a fresh MATLAB process avoids cross-script contamination.
 
-Result: all 26 `examples/scene/s_*.m` scripts passed isolated smoke checks.
+Result: all 26 `samples/scene/s_*.m` scripts passed isolated smoke checks.
 
 ## Highest-priority cleanup items
 

@@ -1,16 +1,16 @@
-function run = ieExampleTest(varargin)
-% Run ISETCam examples through the shared tutorial/example test engine.
+function run = ieSampleTest(varargin)
+% Run ISETCam samples through the shared tutorial/sample test engine.
 %
 % Syntax:
-%   run = ieExampleTest
-%   run = ieExampleTest('selection',scriptName)
-%   run = ieExampleTest('start',scriptName)
-%   run = ieExampleTest('mode','full')
-%   run = ieExampleTest('mode','full','start',scriptName)
-%   run = ieExampleTest('visible',true)
+%   run = ieSampleTest
+%   run = ieSampleTest('selection',scriptName)
+%   run = ieSampleTest('start',scriptName)
+%   run = ieSampleTest('mode','full')
+%   run = ieSampleTest('mode','full','start',scriptName)
+%   run = ieSampleTest('visible',true)
 %
-% With no arguments, all examples run in core mode. 'selection' runs only
-% scriptName; 'start' runs scriptName and every example after it.
+% With no arguments, all samples run in core mode. 'selection' runs only
+% scriptName; 'start' runs scriptName and every sample after it.
 %
 % 'mode' is 'core' (default) or 'full', and may be combined with
 % 'selection' or 'start'. A script whose source has the comment marker
@@ -26,12 +26,12 @@ function run = ieExampleTest(varargin)
 % their figures appear. The default is true with 'selection', so that
 % checking one script shows its figures, and false otherwise.
 %
-% The options are parsed by ieRunTutorialExampleTests.
+% The options are parsed by ieRunTutorialSampleTests.
 
 config = struct();
 config.repositoryName = 'ISETCam';
 config.repositoryRoot = isetRootPath;
-config.suiteKind = 'examples';
+config.suiteKind = 'samples';
 config.runnerName = mfilename;
 config.skipPathPatterns = { ...
     [filesep 'data' filesep], ...
@@ -39,18 +39,18 @@ config.skipPathPatterns = { ...
     ['scripts' filesep 'optics' filesep 'chromAb']};
 config.conditionalSkipFcn = @localConditionalSkip;
 
-run = ieRunTutorialExampleTests(config,varargin{:});
+run = ieRunTutorialSampleTests(config,varargin{:});
 
 end
 
 function reason = localConditionalSkip(filePath)
-%% Skip preference-sensitive GUI examples in restricted sessions.
+%% Skip preference-sensitive GUI samples in restricted sessions.
 
 reason = '';
 [~,fileName] = fileparts(filePath);
 if ~strcmp(fileName,'s_initFont'), return; end
 if ~usejava('desktop') || localCannotLoadPrefs()
-    reason = 'preference-sensitive GUI example in a restricted session';
+    reason = 'preference-sensitive GUI sample in a restricted session';
 end
 
 end
