@@ -1,5 +1,5 @@
 function run = ieTutorialTest(varargin)
-% Run ISETCam tutorials through the shared tutorial/example test engine.
+% Run ISETCam tutorials through the shared tutorial/sample test engine.
 %
 % Syntax:
 %   run = ieTutorialTest
@@ -7,6 +7,7 @@ function run = ieTutorialTest(varargin)
 %   run = ieTutorialTest('start',scriptName)
 %   run = ieTutorialTest('mode','full')
 %   run = ieTutorialTest('mode','full','start',scriptName)
+%   run = ieTutorialTest('visible',true)
 %
 % With no arguments, all tutorials run in core mode. 'selection' runs only
 % scriptName; 'start' runs scriptName and every tutorial after it.
@@ -17,7 +18,15 @@ function run = ieTutorialTest(varargin)
 % also run when named with 'selection'. A script marked '% SkipFile', or
 % under an excluded directory, is skipped in every mode.
 %
-% The options are parsed by ieRunTutorialExampleTests.
+% 'visible' is true or false, and may be combined with any other option.
+% When false, the scripts run in a second MATLAB process started with
+% -noFigureWindows, so no figure or app window appears and the run does
+% not take the keyboard focus. Its output is shown here and the run record
+% is returned as usual. When true, the scripts run in this session and
+% their figures appear. The default is true with 'selection', so that
+% checking one script shows its figures, and false otherwise.
+%
+% The options are parsed by ieRunTutorialSampleTests.
 
 config = struct();
 config.repositoryName = 'ISETCam';
@@ -29,7 +38,7 @@ config.skipPathPatterns = { ...
     ['hyperspectral' filesep 'support']};
 config.conditionalSkipFcn = @localConditionalSkip;
 
-run = ieRunTutorialExampleTests(config,varargin{:});
+run = ieRunTutorialSampleTests(config,varargin{:});
 
 end
 

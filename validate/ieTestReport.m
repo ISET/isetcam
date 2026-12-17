@@ -1,5 +1,5 @@
 function summary = ieTestReport(results,runnerName,varargin)
-% IETESTREPORT - Summarize unit tests or a tutorial/example run checkpoint.
+% IETESTREPORT - Summarize unit tests or a tutorial/sample run checkpoint.
 %
 % Synopsis
 %   summary = ieTestReport(results,[runnerName])
@@ -12,7 +12,7 @@ function summary = ieTestReport(results,runnerName,varargin)
 %   long suite the useful names can scroll away. This helper prints a final
 %   count and a compact list of tests that failed or did not complete.
 %
-%   A tutorial or example checkpoint can be supplied as its checkpoint.mat
+%   A tutorial or sample checkpoint can be supplied as its checkpoint.mat
 %   path or as the containing run directory. Use the 'List' option to print
 %   files with requested statuses: 'passed', 'failed', 'skipped', or 'all'.
 
@@ -79,7 +79,7 @@ end
 end
 
 function tf = localIsCanonicalRun(results)
-%% True for the shared schema-versioned tutorial/example run record.
+%% True for the shared schema-versioned tutorial/sample run record.
 
 tf = isstruct(results) && isscalar(results) && ...
     all(isfield(results,{'schemaVersion','plannedFiles','results'}));
@@ -91,7 +91,7 @@ function checkpoint = localCanonicalCheckpoint(run)
 
 if run.schemaVersion ~= 1
     error('ieTestReport:UnsupportedSchema', ...
-        'Unsupported tutorial/example run schema version: %d', ...
+        'Unsupported tutorial/sample run schema version: %d', ...
         run.schemaVersion);
 end
 checkpoint = struct();
@@ -105,7 +105,7 @@ checkpoint.runState = struct('lastEventAt',run.lastEventAt, ...
 end
 
 function tf = localIsScriptRunResults(results)
-%% True for the common tutorial/example runner return struct.
+%% True for the common tutorial/sample runner return struct.
 
 tf = isstruct(results) && all(isfield(results,{'file','status','error'}));
 
@@ -114,7 +114,7 @@ end
 function summary = localScriptResultsReport(results,runnerName,varargin)
 %% Adapt a completed runner return value to the checkpoint report path.
 
-if isempty(runnerName), runnerName = 'Tutorial/Example'; end
+if isempty(runnerName), runnerName = 'Tutorial/Sample'; end
 checkpoint = struct();
 checkpoint.logInfo = struct('runnerName',runnerName,'targetDir','');
 checkpoint.runState = struct( ...
@@ -144,7 +144,7 @@ tf = (ischar(value) || (isstring(value) && isscalar(value))) && ...
 end
 
 function summary = localCheckpointReport(checkpointInput,runnerName,varargin)
-%% Load and summarize a tutorial/example checkpoint.
+%% Load and summarize a tutorial/sample checkpoint.
 
 checkpoint = localLoadCheckpoint(checkpointInput);
 runState = checkpoint.runState;
@@ -156,7 +156,7 @@ if isempty(runnerName)
     if isfield(logInfo,'runnerName') && ~isempty(logInfo.runnerName)
         runnerName = logInfo.runnerName;
     else
-        runnerName = 'Tutorial/Example';
+        runnerName = 'Tutorial/Sample';
     end
 end
 
@@ -228,7 +228,7 @@ elseif isfield(loadedData,'runState') && ...
     checkpoint = loadedData;
 else
     error('ieTestReport:InvalidCheckpoint', ...
-        'File is not a tutorial/example checkpoint: %s',checkpointPath);
+        'File is not a tutorial/sample checkpoint: %s',checkpointPath);
 end
 
 end
@@ -276,7 +276,7 @@ end
 end
 
 function pathName = localDisplayPath(fileName,logInfo)
-%% Prefer a path relative to the tutorial/example root.
+%% Prefer a path relative to the tutorial/sample root.
 
 pathName = fileName;
 if isfield(logInfo,'targetDir') && ~isempty(logInfo.targetDir)

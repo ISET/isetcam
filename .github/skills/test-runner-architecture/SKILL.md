@@ -1,13 +1,13 @@
 ---
 name: test-runner-architecture
-description: Use when modifying the shared ieRunTutorialExampleTests engine, changing the canonical run-record/checkpoint schema, adding a thin tutorial/example test wrapper for a new repository (e.g. an ISET3D wrapper), or changing ieTestReport internals. Not for ordinary day-to-day test running — see testing-workflow for that.
+description: Use when modifying the shared ieRunTutorialSampleTests engine, changing the canonical run-record/checkpoint schema, adding a thin tutorial/sample test wrapper for a new repository (e.g. an ISET3D wrapper), or changing ieTestReport internals. Not for ordinary day-to-day test running — see testing-workflow for that.
 ---
 
-# Tutorial and Example Test Architecture
+# Tutorial and Sample Test Architecture
 
 ## Purpose
 
-ISET repositories run tutorials and examples as smoke tests with one shared
+ISET repositories run tutorials and samples as smoke tests with one shared
 architecture. The architecture must:
 
 - use the same return value and checkpoint format in every repository;
@@ -27,12 +27,12 @@ repositories already depend on ISETCam.
 The four entry points are:
 
 - `ieTutorialTest`
-- `ieExampleTest`
+- `ieSampleTest`
 - `isetbioTutorialTest`
-- `isetbioExampleTest`
+- `isetbioSampleTest`
 
 All four entry points are thin configuration wrappers over the shared
-`ieRunTutorialExampleTests` engine. They return the same canonical run
+`ieRunTutorialSampleTests` engine. They return the same canonical run
 record, and `checkpoint.mat` contains that identical record.
 
 `ieTestReport` accepts MATLAB unit-test results, a canonical run record, a
@@ -46,8 +46,8 @@ checkpoints and result arrays created by the pre-engine runners.
 ISETCam provides one public execution function:
 
 ```matlab
-run = ieRunTutorialExampleTests(config)
-run = ieRunTutorialExampleTests(config,name,value,...)
+run = ieRunTutorialSampleTests(config)
+run = ieRunTutorialSampleTests(config,name,value,...)
 ```
 
 The name-value pairs are the wrappers' public options, described under
@@ -60,7 +60,7 @@ each carry a parser.
 | ---------------- | ------------------------------------------------------ |
 | `repositoryName` | Display name such as `ISETCam`, `ISETBio`, or `ISET3D` |
 | `repositoryRoot` | Absolute repository root                               |
-| `suiteKind`      | `tutorials` or `examples`                              |
+| `suiteKind`      | `tutorials` or `samples`                              |
 | `runnerName`     | Public wrapper name                                    |
 
 Optional fields are:
@@ -70,6 +70,7 @@ Optional fields are:
 | `selector`           | `''`        | One file name or relative/full path to run |
 | `start`              | `''`        | First selected file to run                 |
 | `mode`               | `'core'`    | `'core'` or `'full'`; see Skipping         |
+| `visible`            | see text    | Show figures; see Figure visibility        |
 | `skipPathPatterns`   | `{}`        | Repository-specific path exclusions        |
 | `conditionalSkipFcn` | `[]`        | Optional function returning a skip reason  |
 | `setupFcn`           | `[]`        | Repository-specific path/dependency setup  |
@@ -85,20 +86,20 @@ Each repository keeps two small public entry points in its top-level
 `validate/` directory:
 
 ```matlab
-function run = isetbioExampleTest(varargin)
+function run = isetbioSampleTest(varargin)
 config = struct();
 config.repositoryName = 'ISETBio';
 config.repositoryRoot = isetbioRootPath;
-config.suiteKind = 'examples';
+config.suiteKind = 'samples';
 config.runnerName = mfilename;
 config.skipPathPatterns = {'library'};
 
-run = ieRunTutorialExampleTests(config,varargin{:});
+run = ieRunTutorialSampleTests(config,varargin{:});
 end
 ```
 
-ISETCam uses `ieTutorialTest` and `ieExampleTest`. Other repositories use
-`<repository>TutorialTest` and `<repository>ExampleTest`.
+ISETCam uses `ieTutorialTest` and `ieSampleTest`. Other repositories use
+`<repository>TutorialTest` and `<repository>SampleTest`.
 
 The public wrappers pass their arguments to the engine, which accepts these
 name-value pairs:
@@ -108,16 +109,19 @@ repositoryTutorialTest('selection','t_oneTutorial')
 repositoryTutorialTest('start','t_firstTutorialToRun')
 repositoryTutorialTest('mode','full')
 repositoryTutorialTest('mode','full','start','t_firstTutorialToRun')
+repositoryTutorialTest('visible',true)
 ```
 
 With no arguments, a wrapper runs the complete suite in core mode.
 `selection` runs only the named file, while `start` runs the named file and
 all subsequent files in the deterministically sorted plan. `selection` and
 `start` cannot be combined with each other. `mode` is `'core'` or `'full'`
-and can be combined with either.
+and can be combined with either. `visible` can be combined with any option;
+it defaults to `true` with `selection` and `false` otherwise.
 
 Option errors use the wrapper's name as the identifier prefix, for example
-`isetbioTutorialTest:InvalidOption`, `:InvalidInput`, and `:InvalidMode`.
+`isetbioTutorialTest:InvalidOption`, `:InvalidInput`, `:InvalidMode`, and
+`:InvalidVisible`.
 
 ## Canonical Run Record
 
@@ -137,6 +141,7 @@ targetDir
 selector
 start
 mode                  % core or full
+visible               % false when figure windows were not shown
 state                 % Running or Completed
 startedAt
 lastEventAt
@@ -232,12 +237,56 @@ The engine performs the same lifecycle before and after every script:
 5. call `ieInit` again; and
 6. flush pending graphics events.
 
-Tutorial/example smoke runs should start in a dedicated MATLAB session
+Tutorial/sample smoke runs should start in a dedicated MATLAB session
 because `ieInit` intentionally closes figures. Preferences changed by the
 engine are restored when the complete run exits normally.
 
 No script may depend on variables or ISET objects created by an earlier
 script.
+
+### Figure visibility
+
+`visible` defaults to `false`, except that it defaults to `true` when
+`selection` names a script, because someone checking one script expects to
+see its figures. An explicit `visible` value always wins.
+
+With `visible` false no figure or app window appears during a run, so it
+does not take the keyboard focus from other work. The engine:
+
+1. validates the options and selects the files in the calling session, so
+   selection errors are raised there;
+2. saves the config, the MATLAB path, and the current folder to a temporary
+   MAT-file;
+3. starts a second MATLAB with `-noFigureWindows -batch`, which restores the
+   path and folder and calls the engine with the saved config;
+4. shows that process's output in the calling session; and
+5. loads the run record from the second process's `checkpoint.mat` and
+   returns it.
+
+The engine sets the internal config fields `childProcess` and `runDirFile`
+for the second process. Wrappers and callers must not set them. Function
+handles in the config are saved and reloaded, so they must refer to
+functions on the path.
+
+If the calling session was itself started with `-noFigureWindows`, the
+scripts run there and no second process is started. With `'visible',true`
+the scripts run in the calling session and figures appear.
+
+Do not try to hide figures inside the session. Setting
+`DefaultFigureVisible` to `'off'` is not enough, because the ISET app
+windows (`sceneWindow`, `oiWindow`, `sensorWindow`, `ipWindow`) and
+`figure(h)` set `Visible` on. Turning the property back off from a listener
+leaves the window on screen while the property reads `'off'`. This was
+measured on macOS with R2026a by sampling the on-screen window list.
+
+Consequences of the second process:
+
+- it adds MATLAB start-up time, some seconds, to each run;
+- script variables are not in the calling session, so debug with
+  `'visible',true`;
+- a script that crashes MATLAB stops only the second process, and the
+  engine returns the partial run record with a warning; and
+- a script must not depend on its figures being displayed.
 
 ## Durable Progress and Crash Recovery
 
@@ -260,9 +309,10 @@ Write checkpoints atomically: save a temporary MAT file in the run
 directory, then rename it to `checkpoint.mat`. A crash must not leave the
 only checkpoint partially written.
 
-The first implementation remains in-process. A later `process` execution
-mode may launch one MATLAB process per file so a renderer/native crash does
-not stop the remaining suite. The canonical run record and report interface
+Scripts run in one MATLAB process: the calling session, or by default the
+second process described under Figure visibility. A later execution mode
+may launch one MATLAB process per file so a renderer/native crash does not
+stop the remaining suite. The canonical run record and report interface
 must not change when this mode is added.
 
 ## Reporting
@@ -270,7 +320,7 @@ must not change when this mode is added.
 `ieTestReport` remains the single display function for:
 
 1. MATLAB `TestResult` arrays from unit tests;
-2. an in-memory tutorial/example `run` struct; and
+2. an in-memory tutorial/sample `run` struct; and
 3. a checkpoint file or containing run directory.
 
 Examples:
@@ -306,6 +356,7 @@ repositories and scripts. Cover:
 - deterministic discovery and selector matching;
 - duplicate-name rejection;
 - before/after state isolation;
+- the default run in a second process without figure windows;
 - atomic checkpoint updates;
 - interrupted checkpoint reporting;
 - passed/failed/skipped file lists; and

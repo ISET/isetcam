@@ -40,7 +40,7 @@ function optics = siSynthetic(psfType,oi,varargin)
 %   outFile - Optional
 %
 % See also:  
-%   s_opticsSIExamples, ieSaveSIOpticsFile
+%   s_opticsSIPsf, ieSaveSIOpticsFile
 %
 
 % Examples:

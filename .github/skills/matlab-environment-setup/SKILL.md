@@ -27,7 +27,7 @@ addpath(genpath(fullfile(getenv('HOME'),'Documents','MATLAB','isetbio')));
 ```
 
 For sessions where you plan to run several parfor-heavy tutorials or
-examples, you can also start the pool explicitly after path setup, or place
+samples, you can also start the pool explicitly after path setup, or place
 this in `startup.m`:
 
 ```matlab

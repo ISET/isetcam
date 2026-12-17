@@ -54,7 +54,7 @@ function [deltaEImage, params, xyz1, xyz2] = scielab(image1,image2,whitePt,param
 %
 %
 % Example:
-%   See s_scielabExample.m for a full description
+%   See s_scielab.m for a full description
 %
 %   scielab(image1,image2,whitePt,params);  % deltaE 2000 CIELAB version
 %

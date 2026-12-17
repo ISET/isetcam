@@ -55,7 +55,7 @@ The scene tests now cover these behavior groups:
   - Scene read/write round trips and RGB/multispectral import paths.
   - Wave/fov/distance and photon-data consistency after save/load.
 
-- `test_sceneMacbeth.m`, `test_sceneexamples.m`, `test_scenedemo.m`
+- `test_sceneMacbeth.m`, `test_sceneCreateBuiltin.m`, `test_scenedemo.m`
   - Built-in scene constructors and expected numerical signatures.
   - Several deterministic scene-pattern checks.
 
@@ -212,7 +212,7 @@ Suggested style:
 
 6. Add `t_sceneBuiltInPatterns.m`
    - Curated set of built-in scenes with compact numeric signatures.
-   - Cross-link to tested creation paths in `test_sceneexamples.m` and
+   - Cross-link to tested creation paths in `test_sceneCreateBuiltin.m` and
      `test_sceneMacbeth.m`.
 
 ## Coverage Map

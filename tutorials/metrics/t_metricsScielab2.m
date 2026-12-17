@@ -13,7 +13,7 @@
 % applies.
 %
 % This script emphasizes the processing at the image RGB stage.  The script
-% s_scielabExample emphasizes comparisons at the scene stage.
+% s_scielab emphasizes comparisons at the scene stage.
 %
 % Copyright ImagEval Consultants, LLC, 2010
 %

@@ -230,7 +230,7 @@ Use golden values where the outputs should be stable and meaningful.
 - `[x]` Replaced direct photon access in `sceneAdjustLuminance` with the accessor path while preserving single-precision behavior.
 - `[x]` Replaced the remaining scene-side direct-access validators and mixed dispatch checks with `vcGetObjectType`-based lookups.
 - `[x]` Added focused coverage for `sceneCreate`, `sceneGet`, and `sceneSet` geometry/bookkeeping/data behavior in `test_sceneAccessors`.
-- `[x]` Refactored `test_sceneexamples` from repeated mean-photon smoke checks into geometry-aware goldens for harmonic, checkerboard, grid lines, point array, slanted bar, and deterministic scalar anchors for spectral scenes.
+- `[x]` Refactored `test_sceneCreateBuiltin` from repeated mean-photon smoke checks into geometry-aware goldens for harmonic, checkerboard, grid lines, point array, slanted bar, and deterministic scalar anchors for spectral scenes.
 - `[x]` Added patch-level Macbeth ROI goldens for representative brown, blue-green, white, and black patches under D65 and tungsten illuminants.
 - `[x]` Added `chartParams` to centralize default `reflectance chart` parameters and switched the sceneexample golden to use an explicit deterministic `chartP` sample list instead of seeding the global RNG.
 - `[x]` Added focused transform coverage for `sceneCrop`, `sceneInsert`, `sceneSet(...,'resize',...)`, and `sceneCombine`.

@@ -27,7 +27,7 @@ while adding concise numerical checkpoints aligned with tested metric behavior.
   - SPD comparison metrics (`angle`, `cielab`, `mired`) across daylight CCT.
   - Deterministic numerical checks for key outputs.
 
-- `test_scielabExample.m`
+- `test_scielab.m`
   - End-to-end SCIELAB example with image comparisons.
   - Mean error thresholds, error-map checks, and derived summary checks.
 

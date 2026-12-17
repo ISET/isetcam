@@ -6,8 +6,8 @@ function testPublicRunnerLocations(testCase)
 %% Public validation entry points live together in validate.
 
 validateDir = fileparts(fileparts(mfilename('fullpath')));
-runnerNames = {'ieUnitTest','ieTutorialTest','ieExampleTest', ...
-    'ieRunTutorialExampleTests','ieTestReport'};
+runnerNames = {'ieUnitTest','ieTutorialTest','ieSampleTest', ...
+    'ieRunTutorialSampleTests','ieTestReport'};
 for runnerIndex = 1:numel(runnerNames)
     runnerPath = which(runnerNames{runnerIndex});
     verifyEqual(testCase,fileparts(runnerPath),validateDir);
@@ -29,16 +29,16 @@ verifyError(testCase,@() ieTutorialTest('selection','t_missing','start','t_missi
 
 end
 
-function testExampleOptionNames(testCase)
-%% Removed option aliases fail before an example run begins.
+function testSampleOptionNames(testCase)
+%% Removed option aliases fail before a sample run begins.
 
-verifyError(testCase,@() ieExampleTest('select','s_missing'), ...
-    'ieExampleTest:InvalidOption');
-verifyError(testCase,@() ieExampleTest('s_missing'), ...
-    'ieExampleTest:InvalidInput');
-verifyError(testCase,@() ieExampleTest('mode','fast'), ...
-    'ieExampleTest:InvalidMode');
-verifyError(testCase,@() ieExampleTest('selection','s_missing','start','s_missing'), ...
-    'ieExampleTest:InvalidInput');
+verifyError(testCase,@() ieSampleTest('select','s_missing'), ...
+    'ieSampleTest:InvalidOption');
+verifyError(testCase,@() ieSampleTest('s_missing'), ...
+    'ieSampleTest:InvalidInput');
+verifyError(testCase,@() ieSampleTest('mode','fast'), ...
+    'ieSampleTest:InvalidMode');
+verifyError(testCase,@() ieSampleTest('selection','s_missing','start','s_missing'), ...
+    'ieSampleTest:InvalidInput');
 
 end

@@ -2,16 +2,16 @@ function tests = test_ieTestReport()
 tests = functiontests(localfunctions);
 end
 
-function testTutorialExampleCheckpointReport(~)
+function testTutorialSampleCheckpointReport(~)
 %% Checkpoint summaries report counts, interrupted state, and file lists.
 
 runDir = tempname;
 mkdir(runDir);
 cleanupObj = onCleanup(@() rmdir(runDir,'s'));
 checkpointFile = fullfile(runDir,'checkpoint.mat');
-targetDir = fullfile(runDir,'examples');
+targetDir = fullfile(runDir,'samples');
 
-logInfo = struct('runnerName','exampleRunner','targetDir',targetDir);
+logInfo = struct('runnerName','sampleRunner','targetDir',targetDir);
 runState = struct();
 runState.lastEventAt = '2026-06-21 10:00:00';
 runState.currentFile = fullfile(targetDir,'active.m');
@@ -43,7 +43,7 @@ assert(contains(reportText,'Last active file: active.m'));
 
 end
 
-function testTutorialExampleReturnedResultsReport(~)
+function testTutorialSampleReturnedResultsReport(~)
 %% Direct runner results use the same status summary and listing path.
 
 results = struct( ...
@@ -51,7 +51,7 @@ results = struct( ...
     'status',{'Passed','Failed','Skipped'}, ...
     'error',{'','expected failure',''}); %#ok<NASGU>
 
-reportText = evalc(['summary = ieTestReport(results,''exampleRunner'',', ...
+reportText = evalc(['summary = ieTestReport(results,''sampleRunner'',', ...
     '''List'',''all'');']);
 
 assert(summary.passed == 1);
