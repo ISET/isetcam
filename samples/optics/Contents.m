@@ -10,7 +10,7 @@
 %     s_opticsPadCrop                      - Illustrate padding and cropping of the OI in ISETCam
 %     s_opticsPSF2OTF                      - Convert PSF to OTF.
 %     s_opticsPSF2Zcoeffs                  - Estimate Zernike coefficients from PSF.
-%     s_opticsSIExamples                   - Shift-invariant optics examples
+%     s_opticsSIPsf                        - Shift-invariant optics examples
 %
 % CHROMAB (subdir chromAb)
 %     chromAb/ChromAb                      -

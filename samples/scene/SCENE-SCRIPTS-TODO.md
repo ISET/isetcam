@@ -35,7 +35,7 @@ Result: all 26 `samples/scene/s_*.m` scripts passed isolated smoke checks.
 1. Trim and rename `s_sceneExamples.m`.
    - Remove the duplicated Harmonic sections.
    - Remove the duplicated Macbeth sections.
-   - Candidate new name: `s_sceneBuiltinExamples.m` or `s_sceneCreateExamples.m`.
+   - Candidate new name: `s_sceneBuiltinExamples.m` or `s_sceneCreateBuiltin.m`.
 
 2. Consolidate the ROI scripts. (Completed)
    - `s_sceneDataExtractionAndPlotting.m` is the primary ROI/data-extraction script.

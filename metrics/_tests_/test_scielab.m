@@ -1,4 +1,9 @@
-% s_scielabExample.m
+function tests = test_scielab()
+    tests = functiontests(localfunctions);
+end
+
+function testMain(testCase)
+% s_scielab.m
 %
 % Illustrates the Spatial-CIELAB (SCIELAB) metric calculation using ISET.
 %
@@ -26,33 +31,37 @@ file2 = fullfile(isetRootPath, 'data','images','rgb','hatsC.jpg');
 
 % We will treat the two images as if they are on a CRT display seen from 12
 % inches.
-vDist = 0.3;          % 12 inches
+vDist = 0.3;           % 12 inches
 dispCal = 'crt.mat';   % Calibrated display
+% dispCal = displayCreate;   % Calibrated display
 
 %% Spatial scielab reads the files and display
 
-% Convert the RGB files to a scene and then call scielabRGB
-% The returns are an error image and two scenes containing the two images
-% The display variable is the implicit display we used to transform the RGB
-% images into the spectral image.  It does nt play a further role.
+% Convert the RGB files to a scene.
+% Then, calculate an error image between the two scenes.
+% The display variable is used to transform the RGB
+% images into the spectral image.
 [eImage,scene1,scene2,display] = scielabRGB(file1, file2, dispCal, vDist);
 
 % This is the mean delta E
 mn = mean(eImage(:));
 
+% When updating the display code as per HJ, the number here changed to
+% 1.5118 rather than 1.849.  Not sure why.  Other numbers below changed a
+% little also.  I presume we have slightly different display numbers
+% interpolated.
 assert(abs(mn - 1.5118) < 0.01,'Mean error image is off');
 
 % Show the error image
-ieFigure; imagesc(eImage)
-colorbar;
+
 
 % Show the RGB images as scenes. This illustrates how the RGB data were
 % converted to SPDs using the calibrated display
-vcAddAndSelectObject(scene1);
-vcAddAndSelectObject(scene2);
-% sceneWindow;
-imageMultiview('scene',[1 2],true);
-
+% {
+% sceneWindow(scene1); sceneWindow(scene2);
+% ieAddObject(scene1); ieAddObject(scene2);
+% imageMultiview('scene',[1 2],false);
+%}
 
 %% Illustrate the processing within the routine, showing explicit calls.
 
@@ -107,21 +116,23 @@ params.filters = [];
 [errorImage, params] = scielab(img1XYZ, img2XYZ, whiteXYZ, params);
 
 % Here is the mean spatial CIELAB deltaE
-assert(abs(mean(errorImage(:)) - 1.8294) < 1e-3);
+assert(abs(mean(errorImage(:)) - 1.829381209867864) < 1e-3);
 
 %% Examining and interpreting the results.
-ieFigure;
+%{
+ieNewGraphWin;
 imagesc(errorImage);
 colorbar('vert');
 title('S-CIELAB error map')
 
-ieFigure;
+ieNewGraphWin;
 histogram(errorImage(:),100)
 title('S-CIELAB delta E histogram')
-
+%}
 %% Examine the SCIELAB spatial filters
 
-f = ieFigure([],'wide');
+%{
+f = ieNewGraphWin;
 filters = params.filters;   %
 support = params.support;   % Degress
 mx = max(filters{1}(:));
@@ -130,7 +141,7 @@ for ii=1:3
     set(gca,'zlim',[-(mx/10) mx]);
     xlabel('Deg'), ylabel('Deg');
 end
-
+%}
 %% Overlay the image edges and the largest SCIELAB errors
 
 % If you have the image processing toolbox, you can find out where the
@@ -155,14 +166,13 @@ edgeImage = edge(gImage,'prewitt');
 
 % imshow(edgeImage)
 % imshow(bigErr)
-ieFigure;
 overlay = 1 + edgeImage + 2*bigErr;
 overlayMap = ...
     [0 0 0;
     0.5 0.5 0.5;
     1, 0, 0;
     0, 1, 0];
-image(overlay); colormap(overlayMap); axis off
+testCase.verifyTrue(all(overlay(:) >= 1 & overlay(:) <= 4));
 
 %% calculate the mean DE for values greater than 2
 count = 0;
@@ -193,3 +203,8 @@ assert(abs(MeanAbove2 - 2.92) < 0.1,'Mean above differs more than it should');
 assert(abs(35.9649 - percent) < 0.1,'Percent differs more than it should');
 
 %%
+drawnow;
+
+%% End
+
+end

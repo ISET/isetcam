@@ -66,9 +66,9 @@ Most optics scripts passed the isolated smoke harness.
 4. Reduce root-level diffraction / shift-invariant redundancy.
    - Keep `samples/optics/s_opticsDLPsf.m` as the main diffraction PSF tutorial.
    - `samples/optics/s_opticsPSFPlot.m` was retired.
-   - Keep `samples/optics/s_opticsSIExamples.m` as the main shift-invariant custom-PSF tutorial.
+   - Keep `samples/optics/s_opticsSIPsf.m` as the main shift-invariant custom-PSF tutorial.
    - `samples/optics/s_opticsGaussianPSF.m` was retired.
-   - `samples/optics/s_opticsSIIdeal.m` was retired after consolidation into `s_opticsSIExamples.m`.
+   - `samples/optics/s_opticsSIIdeal.m` was retired after consolidation into `s_opticsSIPsf.m`.
    - `samples/optics/s_opticsDiffraction.m` was retired after consolidation into `s_opticsDLPsf.m`.
 
 5. Clean up the wavefront and ray-trace names.

@@ -12,7 +12,7 @@
 % with an eye to illustrating the filtering and different color
 % representations.
 %
-% See Also:  s_scielabExample
+% See Also:  s_scielab
 %
 % Copyright ImagEval Consultants, LLC, 2010
 

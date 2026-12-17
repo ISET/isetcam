@@ -1,4 +1,4 @@
-function tests = test_sceneexamples()
+function tests = test_sceneCreateBuiltin()
 tests = functiontests(localfunctions);
 end
 

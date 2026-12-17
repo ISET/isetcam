@@ -3,7 +3,7 @@
 % Files
 %   s_sceneCCT                             - Correlated color temperature of a light (spectral power distribution)
 %   s_sceneChangeIlluminant                - Change the illuminant spectral power distribution of a scene
-%   s_sceneCreateExamples                  - Show examples of built-in scenes
+%   s_sceneCreateBuiltin                   - Show examples of built-in scenes
 %   s_sceneDataExtractionAndPlotting       - Interacting with the scene Window
 %   s_sceneDaylight                        - Create daylight illuminants
 %   s_sceneDemo                            - Illustrate how to create and interact with scenes

@@ -9,7 +9,7 @@
 % The space-varying PSFs are computed and shown here.
 %
 % See also: rtSynthetic, rtPlot, rtPrecomputePSF,
-%           s_opticsSIExamples, s_opticsRTGridLines
+%           s_opticsSIPsf, s_opticsRTGridLines
 %
 % Copyright Imageval Consulting, LLC, 2012
 

@@ -41,7 +41,7 @@ Initial scene-review heuristics for this repository:
 - Treat `samples/scene/s_sceneDemo.m` as a likely overview script that may overlap with narrower scene scripts.
 - Check illuminant-related scripts as a cluster: `s_sceneIlluminant.m`, `s_sceneIlluminantSpace.m`, and `s_sceneChangeIlluminant.m`.
 - Check reflectance-related scripts as a cluster: `s_sceneReflectanceCharts.m`, `s_sceneReflectanceChartBasisFunctions.m`, and `s_sceneReflectanceSamples.m`.
-- Compare scene samples against tests such as `test_scenedemo.m`, `test_sceneexamples.m`, `test_sceneChangeIlluminant.m`, `test_sceneIncreaseSize.m`, and `test_sceneHCCompress.m`.
+- Compare scene samples against tests such as `test_scenedemo.m`, `test_scenesamples.m`, `test_sceneChangeIlluminant.m`, `test_sceneIncreaseSize.m`, and `test_sceneHCCompress.m`.
 
 Review standard:
 - Favor a small number of high-value scripts with distinct teaching goals over many partially redundant scripts.

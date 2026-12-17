@@ -6,8 +6,8 @@
 % the scielab differences between two tif images.  We assume that the tif
 % images are srgb.
 %
-% See Also: s_scielabExample
-%   s_scielabExample shows the same basic calculation but in more detail.
+% See Also: s_scielab
+%   s_scielab shows the same basic calculation but in more detail.
 %   It illustrates the conversion of the RGB data into XYZ data from the
 %   calibrated display and it also shows how to set up the scielab()
 %   arguments in the call.
@@ -30,7 +30,7 @@ file2 = fullfile(isetRootPath, 'data','images','rgb','hatsC.jpg');
 vDist = 0.3;          % 12 inch viewing distance
 dispCal = 'crt.mat';   % Calibrated display
 
-%% the scielab calculation (again, see s_scielabExample.m for a more detailed calculation
+%% the scielab calculation (again, see s_scielab.m for a more detailed calculation
 [eImage,s1,s2] = scielabRGB(file1, file2, dispCal, vDist);
 
 % This is the mean delta E
