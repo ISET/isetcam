@@ -28,7 +28,8 @@ function [rgbImages,rgbOverlays] = imagehc2rgb(obj,nBands,deltaPercent)
 %{
   scene = sceneCreate; 
   [~,rgbOverlay] = imagehc2rgb(scene,5,[20 15]);
-  imtool(rgbOverlay);
+  % imtool opens a window, so only call it when there is a display
+  if usejava('awt'), imtool(rgbOverlay); end
 %}
 
 %% Parameters

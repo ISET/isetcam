@@ -67,9 +67,6 @@ function wvf = wvfPupilFunction(wvf, varargin)
  wvf = wvfComputePSF(wvf);
  wvfPlot(wvf,'psf','unit','um','wave',550,'plotrange',10);
 %}
-%{
- edit 
-%}
 
 %% Input parse
 %
