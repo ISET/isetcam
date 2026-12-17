@@ -6,12 +6,14 @@ function run = ieRunTutorialExampleTests(config,varargin)
 %   run = ieRunTutorialExampleTests(config,'selection',scriptName)
 %   run = ieRunTutorialExampleTests(config,'start',scriptName)
 %   run = ieRunTutorialExampleTests(config,'mode','full')
+%   run = ieRunTutorialExampleTests(config,'visible',true)
 %
 % Required config fields:
 %   repositoryName, repositoryRoot, suiteKind, runnerName
 %
 % Optional config fields:
-%   selector, start, mode, skipPathPatterns, conditionalSkipFcn, setupFcn
+%   selector, start, mode, visible, skipPathPatterns, conditionalSkipFcn,
+%   setupFcn
 %
 % Optional name-value pairs:
 %   These are the public options of the repository wrappers, which pass
@@ -23,6 +25,29 @@ function run = ieRunTutorialExampleTests(config,varargin)
 %                 Not allowed together with 'selection'.
 %   'mode'      - 'core' (default) or 'full' (config.mode). May be combined
 %                 with 'selection' or 'start'.
+%   'visible'   - Logical (config.visible). When false, no figure or app
+%                 window appears, so a run does not take the keyboard
+%                 focus. When true, the scripts run in this session and
+%                 their figures appear as they would if run by hand. The
+%                 default is true with 'selection', since someone checking
+%                 one script expects to see its figures, and false
+%                 otherwise. May be combined with any other option.
+%
+% Figure visibility:
+%   With 'visible' false the scripts run in a second MATLAB process started
+%   with -noFigureWindows. That process gets this session's path and
+%   current folder, its output is shown here, and the run record is read
+%   back from its checkpoint. Starting it adds some seconds to a run. The
+%   scripts' variables are not in this session, so use 'visible',true to
+%   debug a script. If this session was itself started with
+%   -noFigureWindows, the scripts run here and no second process is used.
+%
+%   Hiding figures within the session does not work: the ISET app windows
+%   and figure(h) set a figure's Visible property on, and a window made
+%   visible that way stays on screen even if the property is set back off.
+%
+%   The config fields childProcess and runDirFile are set by the engine
+%   for the second process and are not for callers.
 %
 % Skipping:
 %   A script is skipped when its path matches a skip pattern, or when its
@@ -53,9 +78,19 @@ if isempty(selectedFiles) && ~isempty(config.selector)
 end
 selectedFiles = localStartFile(selectedFiles,targetDir,config.start);
 
+% The selection errors above are raised in this session. Invisible runs
+% then move to a MATLAB process that cannot show figure windows.
+if ~config.visible && ~config.childProcess && localFigureWindowsShown
+    run = localRunInChildProcess(config,numel(selectedFiles));
+    return;
+end
+
 run = localCreateRun(config,targetDir,selectedFiles);
 localWritePlannedFiles(run);
 run = localRecordEvent(run,'RunStarted','');
+if ~isempty(config.runDirFile)
+    localWriteTextFile(config.runDirFile,run.runDir);
+end
 
 waitBarFlag = ieSessionGet('wait bar');
 initClearFlag = ieSessionGet('init clear');
@@ -66,6 +101,7 @@ ieSessionSet('init clear',true);
 fprintf('\n=========================================\n');
 fprintf('Running %d scripts in %s\n',numel(selectedFiles),targetDir);
 fprintf('Mode: %s\n',config.mode);
+if ~config.visible, fprintf('Figures: not shown\n'); end
 fprintf('Run log: %s\n',run.runDir);
 fprintf('=========================================\n');
 
@@ -157,6 +193,10 @@ config = localApplyOptions(config,options);
 if ~isfield(config,'selector'), config.selector = ''; end
 if ~isfield(config,'start'), config.start = ''; end
 if ~isfield(config,'mode') || isempty(config.mode), config.mode = 'core'; end
+if ~isfield(config,'visible') || isempty(config.visible)
+    % Someone checking one named script expects to see its figures.
+    config.visible = ~isempty(config.selector);
+end
 if ~isfield(config,'skipPathPatterns'), config.skipPathPatterns = {}; end
 if ~isfield(config,'conditionalSkipFcn'), config.conditionalSkipFcn = []; end
 if ~isfield(config,'setupFcn'), config.setupFcn = []; end
@@ -171,6 +211,14 @@ if ~ismember(config.mode,{'core','full'})
     error([config.runnerName ':InvalidMode'], ...
         'Unknown mode "%s". Use ''core'' or ''full''.',config.mode);
 end
+if ~(islogical(config.visible) || isnumeric(config.visible)) || ...
+        ~isscalar(config.visible)
+    error([config.runnerName ':InvalidVisible'], ...
+        'visible must be true or false.');
+end
+config.visible = logical(config.visible);
+if ~isfield(config,'childProcess'), config.childProcess = false; end
+if ~isfield(config,'runDirFile'), config.runDirFile = ''; end
 if ischar(config.skipPathPatterns)
     config.skipPathPatterns = {config.skipPathPatterns};
 end
@@ -195,7 +243,7 @@ function config = localApplyOptions(config,options)
 
 if isempty(options), return; end
 usageText = ['Use name-value pairs: selection or start, ' ...
-    'optionally with mode.'];
+    'optionally with mode and visible.'];
 if mod(numel(options),2) ~= 0
     error([config.runnerName ':InvalidInput'],usageText);
 end
@@ -214,9 +262,12 @@ for optionIndex = 1:2:numel(options)
             config.start = options{optionIndex+1};
         case 'mode'
             config.mode = options{optionIndex+1};
+        case 'visible'
+            config.visible = options{optionIndex+1};
         otherwise
             error([config.runnerName ':InvalidOption'], ...
-                'Unknown option "%s". Use selection, start, or mode.',name);
+                'Unknown option "%s". Use selection, start, mode, or visible.', ...
+                name);
     end
     namesSeen{end+1} = name; %#ok<AGROW>
 end
@@ -344,6 +395,7 @@ run.targetDir = targetDir;
 run.selector = config.selector;
 run.start = config.start;
 run.mode = config.mode;
+run.visible = config.visible;
 run.state = 'Running';
 run.startedAt = localTimestamp();
 run.lastEventAt = run.startedAt;
@@ -527,6 +579,74 @@ function localRestorePreferences(waitBarFlag,initClearFlag)
 
 ieSessionSet('wait bar',waitBarFlag);
 ieSessionSet('init clear',initClearFlag);
+
+end
+
+function tf = localFigureWindowsShown
+%% True unless this MATLAB session was started with figure windows disabled.
+
+try
+    tf = matlab.ui.internal.isFigureShowEnabled;
+catch
+    % The internal query is missing in this release. Assume windows show.
+    tf = true;
+end
+
+end
+
+function run = localRunInChildProcess(config,nFiles)
+%% Run the suite in a second MATLAB process that shows no figure windows.
+
+jobDir = tempname;
+mkdir(jobDir);
+cleanupObj = onCleanup(@() rmdir(jobDir,'s'));
+jobFile = fullfile(jobDir,'job.mat');
+config.childProcess = true;
+config.runDirFile = fullfile(jobDir,'runDir.txt');
+matlabPath = path;
+workingDir = pwd;
+save(jobFile,'config','matlabPath','workingDir');
+
+% The path is restored before config is loaded, so that function handles
+% in config resolve. A startup file may have changed the path by then.
+statement = sprintf(['job = load(''%s'',''matlabPath'',''workingDir''); ' ...
+    'path(job.matlabPath); cd(job.workingDir); ' ...
+    'job = load(''%s'',''config''); ' ...
+    'ieRunTutorialExampleTests(job.config);'],jobFile,jobFile);
+matlabExe = fullfile(matlabroot,'bin','matlab');
+command = sprintf('"%s" -noFigureWindows -batch "%s"',matlabExe,statement);
+
+fprintf('\nRunning %d scripts in a second MATLAB process, ',nFiles);
+fprintf('so that no figure windows appear.\n');
+fprintf('Use ''visible'',true to run them in this session.\n');
+status = system(command);
+
+if ~isfile(config.runDirFile)
+    error('ieRunTutorialExampleTests:ChildProcessFailed', ...
+        ['The second MATLAB process stopped before the run started ' ...
+        '(exit status %d). Its output is above.'],status);
+end
+runDir = strtrim(fileread(config.runDirFile));
+checkpoint = load(fullfile(runDir,'checkpoint.mat'),'run');
+run = checkpoint.run;
+if ~strcmp(run.state,'Completed')
+    warning('ieRunTutorialExampleTests:ChildProcessIncomplete', ...
+        ['The second MATLAB process stopped before the run completed ' ...
+        '(exit status %d). Last active file: %s'],status,run.currentFile);
+end
+
+end
+
+function localWriteTextFile(fileName,fileText)
+%% Write one line of text to a file.
+
+fid = fopen(fileName,'w');
+if fid < 0
+    error('ieRunTutorialExampleTests:FileOpenFailed', ...
+        'Could not write %s',fileName);
+end
+cleanupObj = onCleanup(@() fclose(fid));
+fprintf(fid,'%s\n',fileText);
 
 end
 

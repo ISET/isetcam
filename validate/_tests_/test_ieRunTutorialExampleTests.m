@@ -29,7 +29,8 @@ config = struct();
 config.repositoryName = 'Synthetic';
 config.repositoryRoot = repoRoot;
 config.suiteKind = 'tutorials';
-config.runnerName = 'syntheticTutorialsTest'; %#ok<STRNU>
+config.runnerName = 'syntheticTutorialsTest';
+config.visible = true; %#ok<STRNU>
 
 reportText = evalc('runRecord = ieRunTutorialExampleTests(config);');
 
@@ -75,7 +76,7 @@ localWriteFile(fullfile(developmentDir,'t_visible.m'), ...
 
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
-    'runnerName','syntheticTutorialsTest');
+    'runnerName','syntheticTutorialsTest','visible',true);
 runRecord = ieRunTutorialExampleTests(config);
 assert(isscalar(runRecord.plannedFiles));
 assert(endsWith(runRecord.plannedFiles{1},'t_visible.m'));
@@ -95,7 +96,7 @@ localWriteFile(fullfile(tutorialDir,'one','t_unique.m'),'value = 1;');
 
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
-    'runnerName','syntheticTutorialsTest','selector','t_unique');
+    'runnerName','syntheticTutorialsTest','visible',true,'selector','t_unique');
 runRecord = ieRunTutorialExampleTests(config);
 assert(isscalar(runRecord.plannedFiles));
 
@@ -124,7 +125,7 @@ localWriteFile(fullfile(tutorialDir,'t_gamma.m'),'value = 3;');
 
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
-    'runnerName','syntheticTutorialsTest','start','t_beta');
+    'runnerName','syntheticTutorialsTest','visible',true,'start','t_beta');
 runRecord = ieRunTutorialExampleTests(config);
 assert(numel(runRecord.plannedFiles) == 2);
 assert(endsWith(runRecord.plannedFiles{1},'t_beta.m'));
@@ -163,7 +164,7 @@ localWriteFile(fullfile(excludedDir,'t_excluded.m'), ...
 
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
-    'runnerName','syntheticTutorialsTest');
+    'runnerName','syntheticTutorialsTest','visible',true);
 
 % Core is the default: the marked file is skipped.
 runRecord = ieRunTutorialExampleTests(config);
@@ -202,6 +203,55 @@ assert(isempty(localStatusOf(runRecord,'t_always')));
 
 end
 
+function testInvisibleRunUsesSecondProcess(~)
+%% By default the scripts run in a MATLAB process without figure windows.
+
+repoRoot = tempname;
+tutorialDir = fullfile(repoRoot,'tutorials');
+mkdir(tutorialDir);
+cleanupObj = onCleanup(@() rmdir(repoRoot,'s'));
+% Scripts run from their own directory, so this file lands in tutorialDir.
+localWriteFile(fullfile(tutorialDir,'t_figure.m'),sprintf([ ...
+    'f = figure; f.Visible = ''on''; figure(f);\n' ...
+    'fid = fopen(''shown.txt'',''w'');\n' ...
+    'fprintf(fid,''%%d'',matlab.ui.internal.isFigureShowEnabled);\n' ...
+    'fclose(fid);']));
+localWriteFile(fullfile(tutorialDir,'t_fail.m'), ...
+    'error(''synthetic:expected'',''expected failure'');');
+
+config = struct('repositoryName','Synthetic', ...
+    'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
+    'runnerName','syntheticTutorialsTest', ...
+    'conditionalSkipFcn',@localNeverSkip);
+runRecord = ieRunTutorialExampleTests(config);
+
+assert(strcmp(runRecord.state,'Completed'));
+assert(~runRecord.visible);
+assert(isequal(localStatusOf(runRecord,'t_figure'),'Passed'));
+assert(isequal(localStatusOf(runRecord,'t_fail'),'Failed'));
+assert(isfile(runRecord.checkpointFile));
+assert(strcmp(strtrim(fileread(fullfile(tutorialDir,'shown.txt'))),'0'));
+
+% With 'selection' the default is a visible run in this session. The
+% selected script creates no figure.
+localWriteFile(fullfile(tutorialDir,'t_plain.m'),'value = 1;');
+runRecord = ieRunTutorialExampleTests(config,'selection','t_plain');
+assert(runRecord.visible);
+assert(strcmp(runRecord.results.status,'Passed'));
+
+% Selection errors are raised here, not in the second process.
+assert(localErrorIs(@() ieRunTutorialExampleTests(config,'start','t_missing'), ...
+    'ieRunTutorialExampleTests:NoStartMatch'));
+
+end
+
+function reason = localNeverSkip(~)
+%% A function handle in config must survive the move to a second process.
+
+reason = '';
+
+end
+
 function testOptionErrors(~)
 %% Bad options fail before a run starts, under the wrapper's name.
 
@@ -210,7 +260,7 @@ mkdir(fullfile(repoRoot,'tutorials'));
 cleanupObj = onCleanup(@() rmdir(repoRoot,'s'));
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
-    'runnerName','syntheticTutorialsTest');
+    'runnerName','syntheticTutorialsTest','visible',true);
 
 assert(localErrorIs(@() ieRunTutorialExampleTests(config,'t_alpha'), ...
     'syntheticTutorialsTest:InvalidInput'));
@@ -221,6 +271,8 @@ assert(localErrorIs(@() ieRunTutorialExampleTests(config, ...
     'syntheticTutorialsTest:InvalidInput'));
 assert(localErrorIs(@() ieRunTutorialExampleTests(config,'mode','fast'), ...
     'syntheticTutorialsTest:InvalidMode'));
+assert(localErrorIs(@() ieRunTutorialExampleTests(config,'visible','yes'), ...
+    'syntheticTutorialsTest:InvalidVisible'));
 assert(~isfolder(fullfile(repoRoot,'local')));
 
 end
@@ -237,7 +289,7 @@ localWriteFile(fullfile(tutorialDir,'t_legacy_rng.m'), ...
 
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
-    'runnerName','syntheticTutorialsTest');
+    'runnerName','syntheticTutorialsTest','visible',true);
 runRecord = ieRunTutorialExampleTests(config);
 assert(strcmp(runRecord.results.status,'Passed'));
 
@@ -258,7 +310,7 @@ localWriteFile(fullfile(tutorialDir,'t_pass.m'),'value = 1;');
 localSetLegacyRandomState(repoRoot);
 config = struct('repositoryName','Synthetic', ...
     'repositoryRoot',repoRoot,'suiteKind','tutorials', ...
-    'runnerName','syntheticTutorialsTest', ...
+    'runnerName','syntheticTutorialsTest','visible',true, ...
     'conditionalSkipFcn',@localRNGSensitiveSkipReason);
 runRecord = ieRunTutorialExampleTests(config);
 assert(strcmp(runRecord.results.status,'Passed'));

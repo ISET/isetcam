@@ -70,6 +70,7 @@ Optional fields are:
 | `selector`           | `''`        | One file name or relative/full path to run |
 | `start`              | `''`        | First selected file to run                 |
 | `mode`               | `'core'`    | `'core'` or `'full'`; see Skipping         |
+| `visible`            | see text    | Show figures; see Figure visibility        |
 | `skipPathPatterns`   | `{}`        | Repository-specific path exclusions        |
 | `conditionalSkipFcn` | `[]`        | Optional function returning a skip reason  |
 | `setupFcn`           | `[]`        | Repository-specific path/dependency setup  |
@@ -108,16 +109,19 @@ repositoryTutorialTest('selection','t_oneTutorial')
 repositoryTutorialTest('start','t_firstTutorialToRun')
 repositoryTutorialTest('mode','full')
 repositoryTutorialTest('mode','full','start','t_firstTutorialToRun')
+repositoryTutorialTest('visible',true)
 ```
 
 With no arguments, a wrapper runs the complete suite in core mode.
 `selection` runs only the named file, while `start` runs the named file and
 all subsequent files in the deterministically sorted plan. `selection` and
 `start` cannot be combined with each other. `mode` is `'core'` or `'full'`
-and can be combined with either.
+and can be combined with either. `visible` can be combined with any option;
+it defaults to `true` with `selection` and `false` otherwise.
 
 Option errors use the wrapper's name as the identifier prefix, for example
-`isetbioTutorialTest:InvalidOption`, `:InvalidInput`, and `:InvalidMode`.
+`isetbioTutorialTest:InvalidOption`, `:InvalidInput`, `:InvalidMode`, and
+`:InvalidVisible`.
 
 ## Canonical Run Record
 
@@ -137,6 +141,7 @@ targetDir
 selector
 start
 mode                  % core or full
+visible               % false when figure windows were not shown
 state                 % Running or Completed
 startedAt
 lastEventAt
@@ -239,6 +244,50 @@ engine are restored when the complete run exits normally.
 No script may depend on variables or ISET objects created by an earlier
 script.
 
+### Figure visibility
+
+`visible` defaults to `false`, except that it defaults to `true` when
+`selection` names a script, because someone checking one script expects to
+see its figures. An explicit `visible` value always wins.
+
+With `visible` false no figure or app window appears during a run, so it
+does not take the keyboard focus from other work. The engine:
+
+1. validates the options and selects the files in the calling session, so
+   selection errors are raised there;
+2. saves the config, the MATLAB path, and the current folder to a temporary
+   MAT-file;
+3. starts a second MATLAB with `-noFigureWindows -batch`, which restores the
+   path and folder and calls the engine with the saved config;
+4. shows that process's output in the calling session; and
+5. loads the run record from the second process's `checkpoint.mat` and
+   returns it.
+
+The engine sets the internal config fields `childProcess` and `runDirFile`
+for the second process. Wrappers and callers must not set them. Function
+handles in the config are saved and reloaded, so they must refer to
+functions on the path.
+
+If the calling session was itself started with `-noFigureWindows`, the
+scripts run there and no second process is started. With `'visible',true`
+the scripts run in the calling session and figures appear.
+
+Do not try to hide figures inside the session. Setting
+`DefaultFigureVisible` to `'off'` is not enough, because the ISET app
+windows (`sceneWindow`, `oiWindow`, `sensorWindow`, `ipWindow`) and
+`figure(h)` set `Visible` on. Turning the property back off from a listener
+leaves the window on screen while the property reads `'off'`. This was
+measured on macOS with R2026a by sampling the on-screen window list.
+
+Consequences of the second process:
+
+- it adds MATLAB start-up time, some seconds, to each run;
+- script variables are not in the calling session, so debug with
+  `'visible',true`;
+- a script that crashes MATLAB stops only the second process, and the
+  engine returns the partial run record with a warning; and
+- a script must not depend on its figures being displayed.
+
 ## Durable Progress and Crash Recovery
 
 Create one run directory below `<repositoryRoot>/local` containing:
@@ -260,9 +309,10 @@ Write checkpoints atomically: save a temporary MAT file in the run
 directory, then rename it to `checkpoint.mat`. A crash must not leave the
 only checkpoint partially written.
 
-The first implementation remains in-process. A later `process` execution
-mode may launch one MATLAB process per file so a renderer/native crash does
-not stop the remaining suite. The canonical run record and report interface
+Scripts run in one MATLAB process: the calling session, or by default the
+second process described under Figure visibility. A later execution mode
+may launch one MATLAB process per file so a renderer/native crash does not
+stop the remaining suite. The canonical run record and report interface
 must not change when this mode is added.
 
 ## Reporting
@@ -306,6 +356,7 @@ repositories and scripts. Cover:
 - deterministic discovery and selector matching;
 - duplicate-name rejection;
 - before/after state isolation;
+- the default run in a second process without figure windows;
 - atomic checkpoint updates;
 - interrupted checkpoint reporting;
 - passed/failed/skipped file lists; and

@@ -106,6 +106,27 @@ run = ieTutorialTest('start','t_cameraIntroduction');
 This is useful after fixing a failure in a long run. It starts a new run; it
 does not modify or resume the earlier checkpoint.
 
+### Figure windows
+
+A whole-suite or `'start'` run executes the scripts in a second MATLAB
+process started with `-noFigureWindows`, so no figure or ISET app window
+appears and the run does not take the keyboard focus. The output is shown in
+your session and the run record is returned as usual; start-up adds some
+seconds.
+
+A `'selection'` run executes the script in your own session with its
+figures showing, since you are usually checking that one script.
+
+Pass `'visible'` to override either default:
+
+```matlab
+run = ieTutorialTest('visible',true);    % whole suite, figures showing
+run = ieTutorialTest('selection','t_cameraIntroduction','visible',false);
+```
+
+An agent or other unattended job that runs a script with `'selection'`
+should pass `'visible',false`, so that no windows open on the user's screen.
+
 ### Skip unsuitable scripts
 
 Place this marker on its own comment line when a tutorial or example should
