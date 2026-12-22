@@ -8,11 +8,11 @@ description: Use when running, testing, or publishing MATLAB .m scripts from ISE
 ## Repository layout
 
 Use the repository that owns the source file. Do not assume that Psych 221
-uses ISETCam's tutorial or example directory structure.
+uses ISETCam's tutorial or sample directory structure.
 
 | Repository | Root | Runnable source and support files |
 | --- | --- | --- |
-| ISETCam | `~/Documents/MATLAB/isetcam` | `tutorials/`, `examples/`, and the supporting source tree; `iePublish.m` is in `utility/`. |
+| ISETCam | `~/Documents/MATLAB/isetcam` | `tutorials/`, `samples/`, and the supporting source tree; `iePublish.m` is in `utility/`. |
 | Psych 221 | `~/Documents/MATLAB/teach/psych221` | Class tutorial `.m` files at the repository root; their `.mlx` sources in `livescripts/`; additional support material in `trainingdata/`, `slides/`, and `projects/`. |
 
 Psych 221 provides `psych221RootPath.m` at its root. Add the Psych 221 root
@@ -28,7 +28,7 @@ rmpath(fullfile(psychRoot, 'livescripts'));
 Keep `livescripts/` off the runtime path. Its `.mlx` source files can
 otherwise shadow same-stem converted `.m` scripts elsewhere in Psych 221.
 
-Do not look for `psych221/tutorials/`, `psych221/examples/`,
+Do not look for `psych221/tutorials/`, `psych221/samples/`,
 `psych221/data/`, `psych221/utility/`, `run_all_scripts.sh`, or
 `publish_scripts.sh`; they are not part of this repository.
 
@@ -105,7 +105,7 @@ htmlFile = iePublish(fullfile(psychRoot, 'ImageFormation_01a.m'), ...
 Use `evalCode`, `showCode`, `maxHeight`, `maxWidth`, and `catchError` as
 needed. Set `evalCode` to `false` only for a code-only preview; execute the
 tutorial when figures and output must be regenerated. `s_publishTutorials`
-and `s_publishExamples` are ISETCam batch helpers for ISETCam's own source
+and `s_publishSamples` are ISETCam batch helpers for ISETCam's own source
 directories, not a publisher for the Psych 221 root-level tutorials.
 
 ## Verify the session

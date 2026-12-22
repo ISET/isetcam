@@ -33,10 +33,10 @@ The same arrangement exists in ISET3D and ISETBio.
 - `color/` — color transforms and color science utilities.
 - `human/`, `metrics/`, `gui/`, `utility/`, `camera/` — supporting object
   types, image/optics quality metrics, UI, and shared helpers.
-- `tutorials/`, `examples/` — teaching and applied-workflow scripts (see
-  the `authoring-tutorials-examples` skill; to review them, the
+- `tutorials/`, `samples/` — teaching and applied-workflow scripts (see
+  the `authoring-tutorials-samples` skill; to review them, the
   `matlab-script-review` agent in `.github/agents/`).
-- `validate/` — the shared tutorial/example test engine and repository-wide
+- `validate/` — the shared tutorial/sample test engine and repository-wide
   test runners (see the `testing-workflow` and `test-runner-architecture`
   skills).
 - `_tests_` directories throughout the tree — colocated unit tests.
@@ -66,11 +66,11 @@ plotting.
 
 - Use `rg` for text search and `fd` for filename/path search when using a
   terminal.
-- Before adding behavior, search for nearby examples with the relevant
+- Before adding behavior, search for nearby code with the relevant
   object prefix.
 - For color transforms and color science utilities, search `color/` before
   implementing new code.
-- For new scene patterns or chart behavior, check existing examples in
+- For new scene patterns or chart behavior, check existing code in
   `scene/` and especially related pattern/chart code.
 
 ## Coding Style
@@ -87,7 +87,7 @@ plotting.
 ## Test Runners
 
 - `ieUnitTest` — repository-wide unit tests.
-- `ieTutorialTest` / `ieExampleTest` — tutorial/example smoke tests.
+- `ieTutorialTest` / `ieSampleTest` — tutorial/sample smoke tests.
 - `ieTestReport` — reports results from any of the above.
 
 Validate modified files with MATLAB diagnostics or focused test commands

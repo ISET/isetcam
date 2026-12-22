@@ -47,7 +47,9 @@ function report = ieContentsUpdate(folder, varargin)
    ieContentsUpdate(fullfile(isetbioRootPath,'utility'), 'dryrun', true);
 %}
 %{
-   % Refresh it
+   % ETTBSkip
+   % Refresh it.  Skipped by the example runner because it rewrites
+   % Contents.m in the ISETBio repository.
    ieContentsUpdate(fullfile(isetbioRootPath,'utility'));
 %}
 %

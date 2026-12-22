@@ -96,7 +96,13 @@ end
 set(gca,'TickDir','out');
 
 % Experimenting
-set(thisFigure, 'GraphicsSmoothing', 'on');
+%
+% The GraphicsSmoothing figure property is gone in the R2027a pre-release,
+% where setting it throws an error. Set it only for R2026a and earlier. We
+% skip R2026b as well, since we have not checked what it does there.
+if isMATLABReleaseOlderThan('R2026b')
+    set(thisFigure, 'GraphicsSmoothing', 'on');
+end
 
 %% Apply the varargin arguments as key/value pairs
 if ~isempty(varargin)
